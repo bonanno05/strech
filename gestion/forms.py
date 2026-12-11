@@ -13,6 +13,12 @@ from django import forms
 from .models import CAMPOS_POR_TIPO, Cliente, PlantillaMensaje, Producto, Reparacion
 
 
+# Cuanto puede pesar la foto de un producto, en megabytes. Una foto sacada
+# con el celular pesa entre 2 y 4; cinco deja margen de sobra sin permitir
+# que una sola subida llene el disco del servidor.
+MEGABYTES_MAXIMOS_DE_FOTO = 5
+
+
 class FormularioProducto(forms.ModelForm):
     """Alta y edicion de un producto del catalogo. RF-01 y RF-02."""
 
@@ -23,6 +29,7 @@ class FormularioProducto(forms.ModelForm):
         fields = [
             'nombre',
             'descripcion',
+            'imagen',
             'categoria',
             'precio',
             'moneda',
@@ -34,6 +41,7 @@ class FormularioProducto(forms.ModelForm):
         labels = {
             'nombre': 'Nombre del producto',
             'descripcion': 'Descripción',
+            'imagen': 'Foto del producto',
             'categoria': 'Categoría',
             'precio': 'Precio',
             'moneda': 'Moneda del precio',
@@ -44,6 +52,7 @@ class FormularioProducto(forms.ModelForm):
         # Una aclaracion debajo del campo, para que no haga falta explicarle
         # nada al vendedor (RNF-02).
         help_texts = {
+            'imagen': 'Opcional. Si no cargás ninguna, el catálogo muestra un recuadro gris en su lugar.',
             'moneda': 'El catálogo muestra el precio junto con esta moneda.',
             'stock': 'Cantidad que hay ahora. Baja sola al confirmar una venta.',
             'activo': 'Si lo desmarcás, deja de aparecer en el catálogo público.',
@@ -55,6 +64,11 @@ class FormularioProducto(forms.ModelForm):
             'nombre': forms.TextInput(attrs={'class': 'form-control'}),
             'descripcion': forms.Textarea(
                 attrs={'class': 'form-control', 'rows': 3}),
+            # accept le dice al navegador que abra el selector de archivos
+            # mostrando solo imagenes. Es una comodidad, no un control: el
+            # control de verdad esta en clean_imagen, mas abajo.
+            'imagen': forms.ClearableFileInput(
+                attrs={'class': 'form-control', 'accept': 'image/*'}),
             'categoria': forms.Select(attrs={'class': 'form-select'}),
             'precio': forms.NumberInput(
                 attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
@@ -63,6 +77,42 @@ class FormularioProducto(forms.ModelForm):
                 attrs={'class': 'form-control', 'min': '0'}),
             'activo': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
+
+
+    def clean_imagen(self):
+        """Controla el peso de la foto antes de aceptarla.
+
+        Django ya verifica que el archivo sea una imagen de verdad: ese
+        control lo hace el ImageField solo, abriendo el archivo. Lo que no
+        controla es cuanto pesa.
+
+        Sin este limite, una foto sin comprimir de veinte megabytes se
+        guardaria igual, tardaria en subir y despues tardaria en cargar cada
+        vez que alguien abra el catalogo.
+        """
+        imagen = self.cleaned_data.get('imagen')
+
+        # No se subio ninguna foto.
+        if not imagen:
+            return imagen
+
+        # Cuando el producto ya tenia foto y no se cambio, lo que llega no es
+        # un archivo recien subido sino el que ya estaba guardado. Ese no se
+        # vuelve a controlar: ya paso por aca el dia que se subio.
+        if not hasattr(imagen, 'size'):
+            return imagen
+
+        limite = MEGABYTES_MAXIMOS_DE_FOTO * 1024 * 1024
+
+        if imagen.size > limite:
+            pesa = imagen.size / 1024 / 1024
+            raise forms.ValidationError(
+                'La foto pesa %.1f MB y el maximo es %d MB. '
+                'Probá con una más chica.'
+                % (pesa, MEGABYTES_MAXIMOS_DE_FOTO)
+            )
+
+        return imagen
 
 
 class FormularioCliente(forms.ModelForm):

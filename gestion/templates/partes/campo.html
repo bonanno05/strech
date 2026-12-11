@@ -1,0 +1,31 @@
+{% comment %}
+Un campo de formulario: etiqueta, campo, texto de ayuda y errores.
+
+Se usa así:
+
+    {% include 'partes/campo.html' with campo=formulario.nombre %}
+
+Y cuando el campo va adentro de una grilla, con la clase de la columna:
+
+    {% include 'partes/campo.html' with campo=formulario.nombre clase='col-6 mb-3' %}
+
+Está en un archivo aparte porque estas seis líneas se repetían veinte veces
+entre los cuatro formularios del panel. El texto de ayuda y los errores son
+los que más se olvidaban: un campo al que le falta el bloque de errores
+rechaza lo que se escribió sin decir por qué.
+{% endcomment %}
+<div class="{{ clase|default:'mb-3' }}">
+    <label for="{{ campo.id_for_label }}" class="form-label">
+        {{ campo.label }}
+    </label>
+
+    {{ campo }}
+
+    {% if campo.help_text %}
+        <div class="form-text">{{ campo.help_text }}</div>
+    {% endif %}
+
+    {% for error in campo.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+    {% endfor %}
+</div>

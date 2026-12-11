@@ -12,7 +12,13 @@
 </nav>
 
 <div class="card">
-    <div class="card-body">
+    <div class="card-body row g-4">
+
+      <div class="col-12 col-md-5">
+        {% include 'partes/foto_producto.html' with producto=producto clase='foto-detalle' %}
+      </div>
+
+      <div class="col-12 col-md-7">
         <span class="badge text-bg-light mb-2">{{ producto.categoria.nombre }}</span>
         <h1 class="h4">{{ producto.nombre }}</h1>
 
@@ -43,6 +49,8 @@
             <h2 class="h6 text-body-secondary mt-4">Descripción</h2>
             <p class="mb-0">{{ producto.descripcion|linebreaksbr }}</p>
         {% endif %}
+      </div>
+
     </div>
 </div>
 

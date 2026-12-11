@@ -1,4 +1,5 @@
 {% extends 'panel/base.html' %}
+{% load panel_extras %}
 
 {% block titulo %}Pedidos — Panel Strech{% endblock %}
 {% block nav_pedidos %}active{% endblock %}
@@ -7,43 +8,7 @@
 
 <h1 class="h4 mb-3">Pedidos</h1>
 
-<ul class="nav nav-pills mb-3 flex-wrap gap-1">
-    <li class="nav-item">
-        <a class="nav-link {% if estado_pedido == 'pendiente' %}active{% endif %}"
-           href="?estado=pendiente">
-            Pendientes
-            <span class="badge text-bg-light ms-1">{{ conteos.pendiente }}</span>
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if estado_pedido == 'confirmado' %}active{% endif %}"
-           href="?estado=confirmado">
-            Confirmados
-            <span class="badge text-bg-light ms-1">{{ conteos.confirmado }}</span>
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if estado_pedido == 'descartado' %}active{% endif %}"
-           href="?estado=descartado">
-            Descartados
-            <span class="badge text-bg-light ms-1">{{ conteos.descartado }}</span>
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if estado_pedido == 'anulado' %}active{% endif %}"
-           href="?estado=anulado">
-            Anulados
-            <span class="badge text-bg-light ms-1">{{ conteos.anulado }}</span>
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if estado_pedido == 'todos' %}active{% endif %}"
-           href="?estado=todos">
-            Todos
-            <span class="badge text-bg-light ms-1">{{ conteos.todos }}</span>
-        </a>
-    </li>
-</ul>
+{% include 'panel/partes/solapas.html' %}
 
 {% if pedidos %}
     <div class="card">
@@ -51,11 +16,11 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Pedido</th>
-                        <th>Cliente</th>
-                        <th>Fecha</th>
-                        <th>Estado</th>
-                        <th class="text-end">Importe</th>
+                        {% encabezado_ordenable 'numero' 'Pedido' %}
+                        {% encabezado_ordenable 'cliente' 'Cliente' %}
+                        {% encabezado_ordenable 'fecha' 'Fecha' %}
+                        {% encabezado_ordenable 'estado' 'Estado' %}
+                        {% encabezado_ordenable 'importe' 'Importe' 'text-end' %}
                         <th></th>
                     </tr>
                 </thead>

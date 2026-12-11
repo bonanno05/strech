@@ -26,24 +26,9 @@
 
                     <h2 class="h6 mb-3">El equipo</h2>
 
-                    <div class="mb-3">
-                        <label for="{{ formulario.modelo_equipo.id_for_label }}"
-                               class="form-label">{{ formulario.modelo_equipo.label }}</label>
-                        {{ formulario.modelo_equipo }}
-                        {% for error in formulario.modelo_equipo.errors %}
-                            <div class="text-danger small mt-1">{{ error }}</div>
-                        {% endfor %}
-                    </div>
+                    {% include 'partes/campo.html' with campo=formulario.modelo_equipo %}
 
-                    <div class="mb-4">
-                        <label for="{{ formulario.falla_declarada.id_for_label }}"
-                               class="form-label">{{ formulario.falla_declarada.label }}</label>
-                        {{ formulario.falla_declarada }}
-                        <div class="form-text">{{ formulario.falla_declarada.help_text }}</div>
-                        {% for error in formulario.falla_declarada.errors %}
-                            <div class="text-danger small mt-1">{{ error }}</div>
-                        {% endfor %}
-                    </div>
+                    {% include 'partes/campo.html' with campo=formulario.falla_declarada clase='mb-4' %}
 
                     <hr>
 
@@ -53,40 +38,18 @@
                         Una cosa o la otra.
                     </p>
 
-                    <div class="mb-3">
-                        <label for="{{ formulario.cliente_existente.id_for_label }}"
-                               class="form-label">{{ formulario.cliente_existente.label }}</label>
-                        {{ formulario.cliente_existente }}
-                    </div>
+                        {% include 'partes/campo.html' with campo=formulario.cliente_existente %}
 
                     <div class="card bg-body-tertiary border-0 mb-4">
                         <div class="card-body">
                             <p class="small fw-semibold mb-3">O registrar uno nuevo</p>
 
                             <div class="row">
-                                <div class="col-6 mb-3">
-                                    <label for="{{ formulario.nuevo_nombre.id_for_label }}"
-                                           class="form-label small">
-                                        {{ formulario.nuevo_nombre.label }}</label>
-                                    {{ formulario.nuevo_nombre }}
-                                </div>
-                                <div class="col-6 mb-3">
-                                    <label for="{{ formulario.nuevo_apellido.id_for_label }}"
-                                           class="form-label small">
-                                        {{ formulario.nuevo_apellido.label }}</label>
-                                    {{ formulario.nuevo_apellido }}
-                                </div>
+                        {% include 'partes/campo.html' with campo=formulario.nuevo_nombre clase='col-6 mb-3' %}
+                        {% include 'partes/campo.html' with campo=formulario.nuevo_apellido clase='col-6 mb-3' %}
                             </div>
 
-                            <div class="mb-0">
-                                <label for="{{ formulario.nuevo_whatsapp.id_for_label }}"
-                                       class="form-label small">
-                                    {{ formulario.nuevo_whatsapp.label }}</label>
-                                {{ formulario.nuevo_whatsapp }}
-                                {% for error in formulario.nuevo_whatsapp.errors %}
-                                    <div class="text-danger small mt-1">{{ error }}</div>
-                                {% endfor %}
-                            </div>
+                        {% include 'partes/campo.html' with campo=formulario.nuevo_whatsapp clase='mb-0' %}
                         </div>
                     </div>
 

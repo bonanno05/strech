@@ -1,1 +1,159 @@
-/* Estilos propios. Bootstrap se carga antes, asi que lo que va aca lo pisa. */
+/* ===========================================================================
+   Estilos propios de Strech.
+
+   Bootstrap se carga antes que este archivo, asi que lo que se escribe aca
+   lo pisa. El criterio es escribir lo menos posible: si Bootstrap ya tiene
+   una clase que hace lo que hace falta, se usa esa y no se agrega nada aca.
+
+   Por eso este archivo es corto, y conviene que siga siendolo. Cada regla
+   esta porque Bootstrap no la trae.
+
+   Secciones:
+     1. Tarjetas del catalogo
+     2. Encabezados de tabla que ordenan
+     3. Cantidad en el carrito
+   =========================================================================== */
+
+
+/* ---------------------------------------------------------------------------
+   1. TARJETAS DEL CATALOGO
+
+   La tarjeta entera es clickeable. Eso no lo hace este archivo: lo hace la
+   clase stretched-link de Bootstrap, puesta en el enlace de la plantilla,
+   que estira el area del enlace hasta cubrir la tarjeta.
+
+   Lo que falta es que se note. Una tarjeta que se puede clickear y no da
+   ninguna senal al pasar el mouse parece decoracion.
+   --------------------------------------------------------------------------- */
+
+.tarjeta-producto {
+    /* La transicion es lo que hace que el cambio se perciba como un
+       movimiento y no como un salto. */
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tarjeta-producto:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+}
+
+/* Quien navega con el teclado tiene que ver lo mismo que quien usa el mouse. */
+.tarjeta-producto:focus-within {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+}
+
+/* Hay gente que configura el sistema para que no se mueva nada en pantalla,
+   porque el movimiento le molesta o le marea. El navegador lo informa y aca
+   se respeta: la sombra queda, el desplazamiento no. */
+@media (prefers-reduced-motion: reduce) {
+    .tarjeta-producto,
+    .tarjeta-producto:hover,
+    .tarjeta-producto:focus-within {
+        transform: none;
+        transition: none;
+    }
+}
+
+
+/* ---------------------------------------------------------------------------
+   2. ENCABEZADOS DE TABLA QUE ORDENAN
+
+   En el panel, el titulo de cada columna es un enlace que reordena la tabla.
+   Tiene que verse como un titulo, no como un enlace: sin subrayado y del
+   mismo color que el texto.
+   --------------------------------------------------------------------------- */
+
+.encabezado-ordenable {
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.encabezado-ordenable:hover {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.flecha {
+    font-size: 0.7em;
+}
+
+/* La columna que no ordena igual muestra su flecha, apenas visible. Asi se
+   entiende que se puede clickear antes de clickearla. */
+.flecha-apagada {
+    opacity: 0.25;
+}
+
+
+/* ---------------------------------------------------------------------------
+   3. CANTIDAD EN EL CARRITO
+
+   Los botones de menos y mas van pegados al numero, los tres del mismo alto.
+   El numero no se puede agrandar ni achicar con el mouse: las flechitas que
+   el navegador le pone a los campos numericos sobran cuando ya hay botones.
+   --------------------------------------------------------------------------- */
+
+.cantidad-carrito {
+    width: 3.5rem;
+    text-align: center;
+    /* Oculta las flechitas propias del navegador. Hace falta escribirlo dos
+       veces porque no todos los navegadores entienden la misma propiedad. */
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.cantidad-carrito::-webkit-outer-spin-button,
+.cantidad-carrito::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+
+/* ---------------------------------------------------------------------------
+   4. FOTOS DE LOS PRODUCTOS
+
+   Las fotos las saca el vendedor con el celular, asi que llegan de cualquier
+   tamano y proporcion. Si se las mostrara tal cual, cada tarjeta del catalogo
+   tendria una altura distinta y la grilla quedaria despareja.
+
+   La solucion son dos propiedades: aspect-ratio fija la proporcion del hueco,
+   y object-fit recorta la foto para llenarlo sin deformarla. Se recorta, no
+   se estira: un iPhone sigue teniendo forma de iPhone.
+   --------------------------------------------------------------------------- */
+
+.foto-producto {
+    width: 100%;
+    object-fit: cover;
+    background-color: #f1f3f5;
+}
+
+/* El recuadro gris de cuando no hay foto. */
+.foto-vacia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #adb5bd;
+    font-size: 0.8rem;
+}
+
+/* En el catalogo, mas ancha que alta: entran mas productos sin scrollear. */
+.foto-catalogo {
+    aspect-ratio: 4 / 3;
+    border-top-left-radius: var(--bs-card-inner-border-radius);
+    border-top-right-radius: var(--bs-card-inner-border-radius);
+}
+
+/* En la ficha del producto, cuadrada y grande. */
+.foto-detalle {
+    aspect-ratio: 1 / 1;
+    border-radius: var(--bs-border-radius);
+}
+
+/* En la lista del panel, una miniatura al lado del nombre. */
+.foto-miniatura {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--bs-border-radius-sm);
+    font-size: 0.6rem;
+}

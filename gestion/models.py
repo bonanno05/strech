@@ -62,6 +62,13 @@ class Producto(models.Model):
     )
     moneda = models.CharField(max_length=3, choices=MONEDAS, default='ARS')
     stock = models.PositiveIntegerField(default=0)
+    # La foto es opcional: un producto se puede cargar en el momento, con el
+    # equipo todavia en la caja, y sacarle la foto despues.
+    #
+    # En la base no se guarda la imagen sino la ruta del archivo, que queda
+    # en media/productos/. Guardar la foto adentro de la base haria que cada
+    # consulta a la tabla arrastre varios megabytes sin necesidad.
+    imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
     activo = models.BooleanField(default=True)
 
     class Meta:
@@ -144,6 +151,15 @@ class DetallePedido(models.Model):
         return self.cantidad * self.precio_unitario
 
 
+def clave_de_fecha(cambio):
+    """Ordena los cambios de estado del mas nuevo al mas viejo.
+
+    Se incluye el id para desempatar: si dos cambios quedaran registrados en el
+    mismo instante, el de id mas alto es el que se guardo despues.
+    """
+    return (cambio.fecha, cambio.id)
+
+
 class Reparacion(models.Model):
     cliente = models.ForeignKey(
         Cliente,
@@ -164,8 +180,21 @@ class Reparacion(models.Model):
         return f'{self.codigo_seguimiento} - {self.modelo_equipo}'
 
     def ultimo_cambio(self):
-        cambios_ordenados = self.cambios.order_by('-fecha', '-id')
-        return cambios_ordenados.first()
+        # Se ordena en Python y no con order_by() a proposito.
+        #
+        # order_by() arma una consulta nueva, incluso cuando la vista ya trajo
+        # todos los cambios con prefetch_related. Eso desperdiciaba el
+        # prefetch: la lista del panel hacia una consulta por reparacion.
+        #
+        # self.cambios.all() si usa lo que el prefetch dejo en memoria. Son
+        # pocos cambios por reparacion, asi que ordenarlos aca no cuesta nada.
+        cambios = list(self.cambios.all())
+
+        if len(cambios) == 0:
+            return None
+
+        cambios.sort(key=clave_de_fecha, reverse=True)
+        return cambios[0]
 
     def estado_actual(self):
         ultimo = self.ultimo_cambio()

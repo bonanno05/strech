@@ -128,6 +128,24 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 
+# Archivos subidos por el vendedor (las fotos de los productos)
+# https://docs.djangoproject.com/en/5.2/topics/files/
+#
+# La diferencia con los archivos estaticos de arriba:
+#
+# - "static" son los archivos que escribimos nosotros y viajan con el codigo:
+#   el CSS, el JavaScript. Cambian cuando cambia el programa.
+# - "media" son los archivos que sube el usuario mientras el sistema funciona.
+#   No estan en el repositorio y no se pueden volver a generar: si se pierde
+#   la carpeta, se pierden las fotos.
+#
+# Por eso la carpeta media/ esta excluida del repositorio.
+
+MEDIA_URL = 'media/'
+
+MEDIA_ROOT = BASE_DIR / 'media'
+
+
 # Email
 # https://docs.djangoproject.com/en/5.2/topics/email/
 

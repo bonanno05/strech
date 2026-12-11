@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block titulo %}Carrito — Strech{% endblock %}
 
@@ -36,19 +37,47 @@
                                 {{ linea.producto.moneda }} {{ linea.producto.precio }}
                             </td>
                             <td>
+                                {% comment %}
+                                Los botones de menos y más son botones de este
+                                formulario: mandan 'ajuste' y el servidor
+                                calcula la cantidad nueva. Funcionan solos.
+                                Si carrito.js se ejecuta, cambia el número en
+                                pantalla al instante y junta los clics en un
+                                solo envío.
+                                {% endcomment %}
                                 <form method="post"
                                       action="{% url 'actualizar_carrito' linea.producto.id %}"
-                                      class="d-flex gap-1">
+                                      class="input-group input-group-sm"
+                                      style="width: 8.5rem;"
+                                      data-linea-carrito>
                                     {% csrf_token %}
+
+                                    <button type="submit" name="ajuste" value="-1"
+                                            class="btn btn-outline-secondary"
+                                            data-ajuste="-1"
+                                            aria-label="Quitar una unidad de {{ linea.producto.nombre }}">
+                                        −
+                                    </button>
+
                                     <input type="number" name="cantidad"
                                            value="{{ linea.cantidad }}"
                                            min="1" max="{{ linea.producto.stock }}"
-                                           class="form-control form-control-sm"
+                                           class="form-control cantidad-carrito"
                                            aria-label="Cantidad de {{ linea.producto.nombre }}">
-                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                        Cambiar
+
+                                    <button type="submit" name="ajuste" value="1"
+                                            class="btn btn-outline-secondary"
+                                            data-ajuste="1"
+                                            aria-label="Agregar una unidad de {{ linea.producto.nombre }}">
+                                        +
                                     </button>
                                 </form>
+
+                                {% if linea.cantidad >= linea.producto.stock %}
+                                    <div class="small text-body-secondary mt-1">
+                                        Es todo el stock
+                                    </div>
+                                {% endif %}
                             </td>
                             <td class="text-end fw-semibold">
                                 {{ linea.producto.moneda }} {{ linea.subtotal }}
@@ -105,4 +134,8 @@
 
 {% endif %}
 
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/carrito.js' %}"></script>
 {% endblock %}

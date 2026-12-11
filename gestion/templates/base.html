@@ -78,5 +78,11 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{% comment %}
+Cada pagina agrega aca el script que necesita, y solo ese. El catalogo
+carga catalogo.js, el carrito carga carrito.js, y las demas no cargan nada.
+{% endcomment %}
+{% block scripts %}{% endblock %}
 </body>
 </html>

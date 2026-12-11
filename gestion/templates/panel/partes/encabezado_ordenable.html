@@ -1,0 +1,20 @@
+{% comment %}
+Encabezado de tabla que se puede clickear para ordenar.
+Lo arma la etiqueta encabezado_ordenable de panel_extras.py.
+{% endcomment %}
+<th class="{{ alineacion }}">
+    <a href="?{{ direccion }}" class="encabezado-ordenable">
+        {{ titulo }}
+        {% if activa %}
+            {% if descendente %}
+                <span class="flecha" aria-hidden="true">▼</span>
+                <span class="visually-hidden">ordenado de mayor a menor</span>
+            {% else %}
+                <span class="flecha" aria-hidden="true">▲</span>
+                <span class="visually-hidden">ordenado de menor a mayor</span>
+            {% endif %}
+        {% else %}
+            <span class="flecha flecha-apagada" aria-hidden="true">▼</span>
+        {% endif %}
+    </a>
+</th>

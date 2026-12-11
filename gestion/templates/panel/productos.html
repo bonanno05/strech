@@ -1,4 +1,5 @@
 {% extends 'panel/base.html' %}
+{% load panel_extras %}
 
 {% block titulo %}Productos — Panel Strech{% endblock %}
 {% block nav_productos %}active{% endblock %}
@@ -37,7 +38,12 @@
                 </select>
             </div>
 
+            {% comment %}
+            Los dos campos ocultos conservan la solapa y el orden que
+            estaban elegidos cuando se usa el buscador.
+            {% endcomment %}
             <input type="hidden" name="situacion" value="{{ situacion }}">
+            <input type="hidden" name="orden" value="{{ orden.valor }}">
 
             <div class="col-12 col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-outline-primary w-100">Filtrar</button>
@@ -50,36 +56,7 @@
     </div>
 </div>
 
-<ul class="nav nav-pills mb-3 flex-wrap gap-1">
-    <li class="nav-item">
-        <a class="nav-link {% if situacion == 'publicados' %}active{% endif %}"
-           href="?situacion=publicados&buscar={{ texto_buscado }}&categoria={{ categoria_elegida }}">
-            Publicados
-            <span class="badge text-bg-light ms-1">{{ conteos.publicados }}</span>
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if situacion == 'agotados' %}active{% endif %}"
-           href="?situacion=agotados&buscar={{ texto_buscado }}&categoria={{ categoria_elegida }}">
-            Agotados
-            <span class="badge text-bg-light ms-1">{{ conteos.agotados }}</span>
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if situacion == 'de_baja' %}active{% endif %}"
-           href="?situacion=de_baja&buscar={{ texto_buscado }}&categoria={{ categoria_elegida }}">
-            Dados de baja
-            <span class="badge text-bg-light ms-1">{{ conteos.de_baja }}</span>
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if situacion == 'todos' %}active{% endif %}"
-           href="?situacion=todos&buscar={{ texto_buscado }}&categoria={{ categoria_elegida }}">
-            Todos
-            <span class="badge text-bg-light ms-1">{{ conteos.todos }}</span>
-        </a>
-    </li>
-</ul>
+{% include 'panel/partes/solapas.html' %}
 
 {% if productos %}
     <div class="card">
@@ -87,10 +64,10 @@
             <table class="table align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Producto</th>
-                        <th>Categoría</th>
-                        <th class="text-end">Precio</th>
-                        <th style="width: 180px;">Stock</th>
+                        {% encabezado_ordenable 'producto' 'Producto' %}
+                        {% encabezado_ordenable 'categoria' 'Categoría' %}
+                        {% encabezado_ordenable 'precio' 'Precio' 'text-end' %}
+                        {% encabezado_ordenable 'stock' 'Stock' %}
                         <th></th>
                     </tr>
                 </thead>
@@ -99,12 +76,17 @@
                         <tr {% if not producto.activo %}class="opacity-50"{% endif %}>
 
                             <td>
+                              <div class="d-flex align-items-center gap-2">
+                                {% include 'partes/foto_producto.html' with producto=producto clase='foto-miniatura' %}
+                                <div>
                                 <div class="fw-semibold">{{ producto.nombre }}</div>
                                 {% if producto.stock == 0 and producto.activo %}
                                     <span class="badge text-bg-danger">Agotado</span>
                                 {% elif not producto.activo %}
                                     <span class="badge text-bg-secondary">Dado de baja</span>
                                 {% endif %}
+                                </div>
+                              </div>
                             </td>
 
                             <td class="text-body-secondary">

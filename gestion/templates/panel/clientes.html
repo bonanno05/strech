@@ -1,4 +1,5 @@
 {% extends 'panel/base.html' %}
+{% load panel_extras %}
 
 {% block titulo %}Clientes — Panel Strech{% endblock %}
 {% block nav_clientes %}active{% endblock %}
@@ -22,7 +23,12 @@
                        placeholder="Nombre, apellido o número de WhatsApp"
                        class="form-control">
             </div>
+            {% comment %}
+            Los dos campos ocultos conservan la solapa y el orden que
+            estaban elegidos cuando se usa el buscador.
+            {% endcomment %}
             <input type="hidden" name="situacion" value="{{ situacion }}">
+            <input type="hidden" name="orden" value="{{ orden.valor }}">
             <div class="col-12 col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-outline-primary w-100">Buscar</button>
                 <a href="{% url 'panel_clientes' %}" class="btn btn-outline-secondary">
@@ -33,29 +39,7 @@
     </div>
 </div>
 
-<ul class="nav nav-pills mb-3 flex-wrap gap-1">
-    <li class="nav-item">
-        <a class="nav-link {% if situacion == 'activos' %}active{% endif %}"
-           href="?situacion=activos&buscar={{ texto_buscado }}">
-            Activos
-            <span class="badge text-bg-light ms-1">{{ conteos.activos }}</span>
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if situacion == 'inactivos' %}active{% endif %}"
-           href="?situacion=inactivos&buscar={{ texto_buscado }}">
-            Dados de baja
-            <span class="badge text-bg-light ms-1">{{ conteos.inactivos }}</span>
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if situacion == 'todos' %}active{% endif %}"
-           href="?situacion=todos&buscar={{ texto_buscado }}">
-            Todos
-            <span class="badge text-bg-light ms-1">{{ conteos.todos }}</span>
-        </a>
-    </li>
-</ul>
+{% include 'panel/partes/solapas.html' %}
 
 {% if clientes %}
     <div class="card">
@@ -63,8 +47,8 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Cliente</th>
-                        <th>WhatsApp</th>
+                        {% encabezado_ordenable 'cliente' 'Cliente' %}
+                        {% encabezado_ordenable 'whatsapp' 'WhatsApp' %}
                         <th>Correo</th>
                         <th></th>
                     </tr>

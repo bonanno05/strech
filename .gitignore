@@ -221,3 +221,7 @@ __marimo__/
 
 # Registro de errores del sistema
 errores.log
+
+# Fotos de los productos, subidas por el vendedor.
+# No son parte del codigo: son datos del negocio, como las filas de la base.
+media/

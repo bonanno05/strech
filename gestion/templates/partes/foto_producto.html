@@ -1,0 +1,24 @@
+{% comment %}
+La foto de un producto, o el recuadro gris que la reemplaza cuando no hay.
+
+Se usa así, pasándole el producto y la clase que define el tamaño:
+
+    {% include 'partes/foto_producto.html' with producto=producto clase='foto-catalogo' %}
+
+Está en un archivo aparte porque aparece en tres lugares —el catálogo, la
+ficha del producto y la lista del panel— y el caso "sin foto" tiene que
+resolverse igual en los tres. Si no, el día que falte una foto cada pantalla
+la mostraría distinto.
+{% endcomment %}
+{% if producto.imagen %}
+    <img src="{{ producto.imagen.url }}" alt="Foto de {{ producto.nombre }}"
+         class="{{ clase }} foto-producto" loading="lazy">
+{% else %}
+    {% comment %}
+    El recuadro no lleva texto alternativo porque no aporta información: quien
+    use un lector de pantalla no gana nada escuchando "sin foto".
+    {% endcomment %}
+    <div class="{{ clase }} foto-producto foto-vacia" aria-hidden="true">
+        <span>Sin foto</span>
+    </div>
+{% endif %}

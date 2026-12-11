@@ -12,6 +12,13 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
+from .listados import (
+    armar_solapas,
+    contar_solapas,
+    elegir_orden,
+    resolver_solapas,
+)
+
 from .forms import (
     FormularioCliente,
     FormularioPlantilla,
@@ -86,6 +93,38 @@ def moneda_del_carrito(carrito):
         if producto is not None:
             return producto.moneda
     return ''
+
+
+def cantidad_pedida(request, cantidad_actual):
+    """Interpreta cuanta cantidad quiere el cliente para una linea del carrito.
+
+    El carrito ofrece dos maneras de cambiar una cantidad, y las dos terminan
+    aca:
+
+    - los botones de menos y mas envian 'ajuste', con el valor '-1' o '1', y
+      la cantidad nueva se calcula sobre la que ya habia;
+    - el campo numerico envia 'cantidad', con el numero final escrito a mano.
+
+    Se admiten las dos porque los botones son lo comodo para sumar de a uno, y
+    el campo es lo que sirve para escribir una cantidad grande de una sola vez.
+
+    Si lo que llega no se entiende, devuelve la cantidad que ya habia: un dato
+    mal formado no cambia nada. Escribir un cero si cuenta como entendido, y
+    significa quitar la linea.
+    """
+    texto_ajuste = request.POST.get('ajuste', '')
+
+    if texto_ajuste == '1':
+        return cantidad_actual + 1
+
+    if texto_ajuste == '-1':
+        return cantidad_actual - 1
+
+    texto_cantidad = request.POST.get('cantidad', '')
+    if texto_cantidad.isdigit():
+        return int(texto_cantidad)
+
+    return cantidad_actual
 
 
 def armar_resumen(carrito):
@@ -224,12 +263,9 @@ def actualizar_carrito(request, producto_id):
     producto = get_object_or_404(Producto, pk=producto_id, activo=True)
     carrito_guardado = leer_carrito(request)
 
-    cantidad_nueva = 0
-    texto_cantidad = request.POST.get('cantidad', '0')
-    if texto_cantidad.isdigit():
-        cantidad_nueva = int(texto_cantidad)
-
     clave = str(producto.id)
+    cantidad_actual = carrito_guardado.get(clave, 0)
+    cantidad_nueva = cantidad_pedida(request, cantidad_actual)
 
     if cantidad_nueva < 1:
         carrito_guardado.pop(clave, None)
@@ -591,11 +627,37 @@ def panel_inicio(request):
     return render(request, 'panel/inicio.html', contexto)
 
 
+# Las solapas de la lista de pedidos, y las columnas por las que se puede
+# ordenar. Se definen afuera de la vista porque describen como es esta
+# pantalla, no algo que haya que recalcular en cada visita.
+#
+# A la izquierda queda el nombre corto que viaja en la direccion. A la derecha,
+# el campo verdadero del modelo. Los dos nombres no siempre coinciden: la
+# columna "importe" ordena por importe_total.
+SOLAPAS_PEDIDOS = [
+    ('pendiente', 'Pendientes', Q(estado=Pedido.Estado.PENDIENTE)),
+    ('confirmado', 'Confirmados', Q(estado=Pedido.Estado.CONFIRMADO)),
+    ('descartado', 'Descartados', Q(estado=Pedido.Estado.DESCARTADO)),
+    ('anulado', 'Anulados', Q(estado=Pedido.Estado.ANULADO)),
+]
+
+COLUMNAS_PEDIDOS = {
+    'numero': 'id',
+    'cliente': 'cliente__apellido',
+    'fecha': 'fecha',
+    'estado': 'estado',
+    'importe': 'importe_total',
+}
+
+
 @login_required
 def panel_pedidos(request):
-    """Lista los pedidos, con un filtro por estado. RF-15."""
+    """Lista los pedidos, con filtro por estado y orden por columna. RF-15."""
     # El filtro llega por la direccion, por ejemplo /panel/pedidos/?estado=pendiente
-    estado_pedido = request.GET.get('estado', 'pendiente')
+    # Todas las listas del panel abren mostrando todo. El vendedor entra para
+    # ver el panorama completo; si la pantalla abriera ya filtrada, lo que
+    # queda afuera del filtro parece no existir.
+    estado_pedido = request.GET.get('estado', 'todos')
 
     # Solo se aceptan estados que existan. Si llega cualquier otra cosa se
     # muestra todo, en lugar de romper o de filtrar por un valor inventado.
@@ -612,23 +674,17 @@ def panel_pedidos(request):
     else:
         estado_pedido = 'todos'
 
-    # Los numeros de cada solapa. Son cuentas en la base, no traen registros.
-    conteos = {
-        'pendiente': Pedido.objects.filter(
-            estado=Pedido.Estado.PENDIENTE).count(),
-        'confirmado': Pedido.objects.filter(
-            estado=Pedido.Estado.CONFIRMADO).count(),
-        'descartado': Pedido.objects.filter(
-            estado=Pedido.Estado.DESCARTADO).count(),
-        'anulado': Pedido.objects.filter(
-            estado=Pedido.Estado.ANULADO).count(),
-        'todos': Pedido.objects.count(),
-    }
+    # Abre con el pedido mas nuevo arriba, que es el que el vendedor
+    # todavia no vio.
+    orden = elegir_orden(request.GET.get('orden', ''), COLUMNAS_PEDIDOS,
+                         '-fecha')
+    pedidos = pedidos.order_by(orden.campo)
 
     contexto = {
         'pedidos': pedidos,
-        'estado_pedido': estado_pedido,
-        'conteos': conteos,
+        'solapas': resolver_solapas(Pedido, SOLAPAS_PEDIDOS, request.GET,
+                                    'estado', estado_pedido),
+        'orden': orden,
     }
     return render(request, 'panel/pedidos.html', contexto)
 
@@ -772,12 +828,30 @@ def panel_descartar_pedido(request, pedido_id):
     return redirect('panel_pedidos')
 
 
+SOLAPAS_PRODUCTOS = [
+    ('publicados', 'Publicados', Q(activo=True)),
+    ('agotados', 'Sin stock', Q(activo=True, stock=0)),
+    ('de_baja', 'Dados de baja', Q(activo=False)),
+]
+
+COLUMNAS_PRODUCTOS = {
+    'producto': 'nombre',
+    'categoria': 'categoria__nombre',
+    'precio': 'precio',
+    'stock': 'stock',
+}
+
+
 @login_required
 def panel_productos(request):
-    """Lista los productos con busqueda y filtros. RF-05 y RF-07."""
+    """Lista los productos con busqueda, filtros y orden. RF-05 y RF-07."""
     texto_buscado = request.GET.get('buscar', '').strip()
     categoria_elegida = request.GET.get('categoria', '')
-    situacion = request.GET.get('situacion', 'publicados')
+
+    # Todas las listas del panel abren mostrando todo. El vendedor entra para
+    # ver el panorama completo; si la pantalla abriera ya filtrada, lo que
+    # queda afuera del filtro parece no existir.
+    situacion = request.GET.get('situacion', 'todos')
 
     # select_related trae la categoria en la misma consulta, para no hacer
     # una consulta por fila al mostrar su nombre (RNF-04).
@@ -798,22 +872,22 @@ def panel_productos(request):
     elif situacion == 'de_baja':
         productos = productos.filter(activo=False)
 
-    productos = productos.order_by('categoria__nombre', 'nombre')
-
-    conteos = {
-        'publicados': Producto.objects.filter(activo=True).count(),
-        'agotados': Producto.objects.filter(activo=True, stock=0).count(),
-        'de_baja': Producto.objects.filter(activo=False).count(),
-        'todos': Producto.objects.count(),
-    }
+    # Abre de la A a la Z: es una lista que se recorre buscando un nombre.
+    orden = elegir_orden(request.GET.get('orden', ''), COLUMNAS_PRODUCTOS,
+                         'producto')
+    productos = productos.order_by(orden.campo)
 
     contexto = {
         'productos': productos,
         'categorias': Categoria.objects.all().order_by('nombre'),
         'texto_buscado': texto_buscado,
         'categoria_elegida': categoria_elegida,
+        # La solapa elegida tambien se manda aparte: el buscador la lleva en
+        # un campo oculto, para que buscar no te devuelva a la solapa inicial.
         'situacion': situacion,
-        'conteos': conteos,
+        'solapas': resolver_solapas(Producto, SOLAPAS_PRODUCTOS, request.GET,
+                                    'situacion', situacion),
+        'orden': orden,
     }
     return render(request, 'panel/productos.html', contexto)
 
@@ -823,7 +897,11 @@ def panel_producto_nuevo(request):
     """Alta de un producto. RF-01."""
     if request.method == 'POST':
         # Al formulario se le pasan los datos que llegaron del navegador.
-        formulario = FormularioProducto(request.POST)
+        #
+        # request.FILES va aparte de request.POST: los archivos subidos no
+        # viajan junto con el resto del formulario, y si no se le pasan, el
+        # campo de la foto llega siempre vacio sin dar ningun error.
+        formulario = FormularioProducto(request.POST, request.FILES)
 
         # is_valid() corre todas las validaciones del modelo. Si algo falla,
         # el formulario se vuelve a mostrar con los errores y con lo que el
@@ -851,7 +929,8 @@ def panel_producto_editar(request, producto_id):
     if request.method == 'POST':
         # instance le dice al formulario que esta editando este producto,
         # no creando uno nuevo.
-        formulario = FormularioProducto(request.POST, instance=producto)
+        formulario = FormularioProducto(request.POST, request.FILES,
+                                        instance=producto)
 
         if formulario.is_valid():
             formulario.save()
@@ -917,11 +996,26 @@ def panel_producto_publicacion(request, producto_id):
     return redirect('panel_productos')
 
 
+SOLAPAS_CLIENTES = [
+    ('activos', 'Activos', Q(activo=True)),
+    ('inactivos', 'Inactivos', Q(activo=False)),
+]
+
+COLUMNAS_CLIENTES = {
+    'cliente': 'apellido',
+    'whatsapp': 'whatsapp',
+}
+
+
 @login_required
 def panel_clientes(request):
-    """Lista los clientes con busqueda. RF-17."""
+    """Lista los clientes con busqueda y orden. RF-17."""
     texto_buscado = request.GET.get('buscar', '').strip()
-    situacion = request.GET.get('situacion', 'activos')
+
+    # Todas las listas del panel abren mostrando todo. El vendedor entra para
+    # ver el panorama completo; si la pantalla abriera ya filtrada, lo que
+    # queda afuera del filtro parece no existir.
+    situacion = request.GET.get('situacion', 'todos')
 
     clientes = Cliente.objects.all()
 
@@ -939,19 +1033,22 @@ def panel_clientes(request):
     elif situacion == 'inactivos':
         clientes = clientes.filter(activo=False)
 
-    clientes = clientes.order_by('apellido', 'nombre', 'id')
-
-    conteos = {
-        'activos': Cliente.objects.filter(activo=True).count(),
-        'inactivos': Cliente.objects.filter(activo=False).count(),
-        'todos': Cliente.objects.count(),
-    }
+    # Abre por apellido, de la A a la Z. El segundo criterio desempata: dos
+    # clientes con el mismo apellido salen siempre en el mismo orden y no
+    # cambian de lugar entre una visita y la siguiente.
+    orden = elegir_orden(request.GET.get('orden', ''), COLUMNAS_CLIENTES,
+                         'cliente')
+    clientes = clientes.order_by(orden.campo, 'id')
 
     contexto = {
         'clientes': clientes,
         'texto_buscado': texto_buscado,
+        # La solapa elegida tambien se manda aparte: el buscador la lleva en
+        # un campo oculto, para que buscar no te devuelva a la solapa inicial.
         'situacion': situacion,
-        'conteos': conteos,
+        'solapas': resolver_solapas(Cliente, SOLAPAS_CLIENTES, request.GET,
+                                    'situacion', situacion),
+        'orden': orden,
     }
     return render(request, 'panel/clientes.html', contexto)
 
@@ -1130,22 +1227,52 @@ def generar_codigo_seguimiento():
             return codigo
 
 
+# Las reparaciones son la unica lista cuyas solapas no se pueden declarar con
+# una condicion: el estado no es un campo de la tabla, se deduce del ultimo
+# cambio registrado. No hay Q que lo exprese ni consulta que lo cuente, asi
+# que aca se declaran solo los nombres y los numeros se cuentan recorriendo
+# la lista, en el mismo paso que el filtro.
+SOLAPAS_REPARACIONES = [
+    ('todos', 'Todas'),
+    ('activas', 'En el taller'),
+    ('entregadas', 'Entregadas'),
+]
+
+COLUMNAS_REPARACIONES = {
+    'codigo': 'codigo_seguimiento',
+    'equipo': 'modelo_equipo',
+    'cliente': 'cliente__apellido',
+    'ingreso': 'fecha_ingreso',
+}
+
+
 @login_required
 def panel_reparaciones(request):
-    """Lista las reparaciones, con filtro por estado actual."""
-    estado_filtro = request.GET.get('estado', 'activas')
+    """Lista las reparaciones, con filtro por estado actual y orden. RF-26."""
+    # Todas las listas del panel abren mostrando todo. El vendedor entra para
+    # ver el panorama completo; si la pantalla abriera ya filtrada, lo que
+    # queda afuera del filtro parece no existir.
+    estado_filtro = request.GET.get('estado', 'todos')
+
+    # Abre con el ingreso mas reciente arriba: es el equipo que acaba de
+    # entrar al taller y el que todavia no se miro.
+    orden = elegir_orden(request.GET.get('orden', ''), COLUMNAS_REPARACIONES,
+                         '-ingreso')
 
     # select_related trae el cliente en la misma consulta.
     # prefetch_related trae todos los cambios de estado de todas las
     # reparaciones en una sola consulta mas, en vez de una por reparacion.
     # Sin esto, mostrar el estado de 50 reparaciones serian 51 consultas.
-    reparaciones = Reparacion.objects.select_related(
-        'cliente').prefetch_related('cambios')
+    reparaciones = Reparacion.objects.select_related('cliente')
+    reparaciones = reparaciones.prefetch_related('cambios')
+    reparaciones = reparaciones.order_by(orden.campo)
 
     # El estado no es un campo: se deduce del ultimo cambio registrado. Por
-    # eso el filtro no se puede hacer con un filter() comun y se resuelve
-    # recorriendo la lista.
+    # eso ni el filtro ni los numeros de las solapas se pueden pedir a la
+    # base. Se resuelven las tres cosas en un solo recorrido de la lista.
     lista = []
+    conteos = {'activas': 0, 'entregadas': 0, 'todos': 0}
+
     for reparacion in reparaciones:
         ultimo = reparacion.ultimo_cambio()
         if ultimo is None:
@@ -1153,17 +1280,26 @@ def panel_reparaciones(request):
         else:
             estado_actual = ultimo.estado
 
-        if estado_filtro == 'activas' and estado_actual == 'entregado':
+        esta_entregada = (estado_actual == CambioEstado.Estado.ENTREGADO)
+
+        conteos['todos'] = conteos['todos'] + 1
+        if esta_entregada:
+            conteos['entregadas'] = conteos['entregadas'] + 1
+        else:
+            conteos['activas'] = conteos['activas'] + 1
+
+        if estado_filtro == 'activas' and esta_entregada:
             continue
-        if estado_filtro == 'entregadas' and estado_actual != 'entregado':
+        if estado_filtro == 'entregadas' and not esta_entregada:
             continue
 
         lista.append(reparacion)
 
     contexto = {
         'reparaciones': lista,
-        'estado_filtro': estado_filtro,
-        'total': Reparacion.objects.count(),
+        'solapas': armar_solapas(request.GET, 'estado', SOLAPAS_REPARACIONES,
+                                 estado_filtro, conteos),
+        'orden': orden,
     }
     return render(request, 'panel/reparaciones.html', contexto)
 
@@ -1379,10 +1515,14 @@ def panel_plantillas(request):
     """Lista las plantillas de mensaje. RF-29."""
     plantillas = PlantillaMensaje.objects.all().order_by('tipo', 'nombre')
 
-    # Cuantas hay de cada tipo, para avisar si falta alguna.
-    conteos = {}
+    # Cuantas hay de cada tipo, para avisar si falta alguna. Las solapas se
+    # arman sobre la marcha porque los tipos los define el modelo: si manana
+    # se agrega uno, esta pantalla lo cuenta sin tocar nada.
+    solapas = {}
     for valor, etiqueta in PlantillaMensaje.Tipo.choices:
-        conteos[valor] = PlantillaMensaje.objects.filter(tipo=valor).count()
+        solapas[valor] = Q(tipo=valor)
+
+    conteos = contar_solapas(PlantillaMensaje, solapas)
 
     contexto = {
         'plantillas': plantillas,
@@ -1456,6 +1596,83 @@ def panel_plantilla_borrar(request, plantilla_id):
     return redirect('panel_plantillas')
 
 
+# Como se arma un numero para los enlaces de WhatsApp.
+#
+# WhatsApp pide el numero completo en formato internacional: solo digitos,
+# empezando por el codigo del pais. Los numeros se guardan como los escribe
+# el vendedor, que es la forma con la que se marca dentro del pais.
+CODIGO_DE_PAIS = '54'
+PREFIJO_DE_MOVIL = '9'
+
+
+def numero_para_whatsapp(whatsapp):
+    """Convierte el numero guardado al formato que pide un enlace de WhatsApp.
+
+    Pasa de la forma local a la internacional:
+
+        11 3333-4444   ->   5491133334444
+
+    Saca los signos, saca el 0 de larga distancia y agrega el codigo del pais
+    y el 9 que WhatsApp pide para los celulares argentinos.
+
+    Devuelve texto vacio si no hay numero, o si lo que hay no tiene ningun
+    digito. Quien la llama decide que significa eso; en la pantalla del
+    mensaje, simplemente no se muestra el boton.
+
+    Limite conocido: no se intenta sacar un 15 del medio del numero. El
+    codigo de area argentino puede tener dos, tres o cuatro digitos, asi que
+    no hay forma segura de saber donde terminaria el area y empezaria el 15.
+    Si un cliente se cargo con el 15, el enlace va a salir mal y lo que hay
+    que corregir es el numero del cliente, no esta funcion.
+    """
+    if not whatsapp:
+        return ''
+
+    digitos = ''
+    for letra in whatsapp:
+        if letra.isdigit():
+            digitos = digitos + letra
+
+    if digitos == '':
+        return ''
+
+    # El 0 de adelante sirve para llamar de larga distancia dentro del pais.
+    # En un numero internacional no va.
+    while digitos.startswith('0'):
+        digitos = digitos[1:]
+
+    # Si ya trae el codigo del pais, solo se controla que tenga el 9.
+    if digitos.startswith(CODIGO_DE_PAIS):
+        resto = digitos[len(CODIGO_DE_PAIS):]
+
+        if not resto.startswith(PREFIJO_DE_MOVIL):
+            resto = PREFIJO_DE_MOVIL + resto
+
+        return CODIGO_DE_PAIS + resto
+
+    return CODIGO_DE_PAIS + PREFIJO_DE_MOVIL + digitos
+
+
+def cliente_del_mensaje(tipo, objeto):
+    """Devuelve el cliente al que va dirigido el mensaje, si hay alguno.
+
+    Un mensaje sobre un producto no tiene destinatario: el producto no es de
+    nadie en particular, el texto sirve para publicarlo. Los otros tres tipos
+    si tienen: el cliente mismo, el que hizo el pedido, o el que trajo el
+    equipo a reparar.
+    """
+    if tipo == PlantillaMensaje.Tipo.CLIENTE:
+        return objeto
+
+    if tipo == PlantillaMensaje.Tipo.PEDIDO:
+        return objeto.cliente
+
+    if tipo == PlantillaMensaje.Tipo.REPARACION:
+        return objeto.cliente
+
+    return None
+
+
 @login_required
 def panel_generar_mensaje(request, tipo, objeto_id):
     """Arma un mensaje a partir de una plantilla del tipo pedido. RF-30 y RF-31."""
@@ -1504,6 +1721,17 @@ def panel_generar_mensaje(request, tipo, objeto_id):
     datos = armar_datos_de_plantilla(tipo, objeto)
     texto = completar_plantilla(elegida.cuerpo, datos)
 
+    # El enlace a WhatsApp solo existe si hay a quien mandarselo y si esa
+    # persona tiene numero cargado. Un mensaje sobre un producto no lo tiene,
+    # y un cliente al que se le eliminaron los datos personales tampoco.
+    destinatario = cliente_del_mensaje(tipo, objeto)
+
+    enlace_whatsapp = ''
+    if destinatario is not None:
+        numero = numero_para_whatsapp(destinatario.whatsapp)
+        if numero != '':
+            enlace_whatsapp = 'https://wa.me/' + numero
+
     contexto = {
         'tipo': tipo,
         'objeto_id': objeto_id,
@@ -1512,5 +1740,7 @@ def panel_generar_mensaje(request, tipo, objeto_id):
         'plantilla': elegida,
         'texto': texto,
         'cuantas': len(plantillas),
+        'destinatario': destinatario,
+        'enlace_whatsapp': enlace_whatsapp,
     }
     return render(request, 'panel/mensaje.html', contexto)

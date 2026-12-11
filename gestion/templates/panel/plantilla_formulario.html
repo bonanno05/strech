@@ -28,34 +28,11 @@
                 <form method="post" novalidate>
                     {% csrf_token %}
 
-                    <div class="mb-3">
-                        <label for="{{ formulario.nombre.id_for_label }}"
-                               class="form-label">{{ formulario.nombre.label }}</label>
-                        {{ formulario.nombre }}
-                        <div class="form-text">{{ formulario.nombre.help_text }}</div>
-                        {% for error in formulario.nombre.errors %}
-                            <div class="text-danger small mt-1">{{ error }}</div>
-                        {% endfor %}
-                    </div>
+                    {% include 'partes/campo.html' with campo=formulario.nombre %}
 
-                    <div class="mb-3">
-                        <label for="{{ formulario.tipo.id_for_label }}"
-                               class="form-label">{{ formulario.tipo.label }}</label>
-                        {{ formulario.tipo }}
-                        <div class="form-text">{{ formulario.tipo.help_text }}</div>
-                        {% for error in formulario.tipo.errors %}
-                            <div class="text-danger small mt-1">{{ error }}</div>
-                        {% endfor %}
-                    </div>
+                    {% include 'partes/campo.html' with campo=formulario.tipo %}
 
-                    <div class="mb-4">
-                        <label for="{{ formulario.cuerpo.id_for_label }}"
-                               class="form-label">{{ formulario.cuerpo.label }}</label>
-                        {{ formulario.cuerpo }}
-                        {% for error in formulario.cuerpo.errors %}
-                            <div class="text-danger small mt-1">{{ error }}</div>
-                        {% endfor %}
-                    </div>
+                    {% include 'partes/campo.html' with campo=formulario.cuerpo clase='mb-4' %}
 
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-primary">

@@ -1,0 +1,15 @@
+{% comment %}
+Solapas de filtro de una lista del panel.
+Las prepara armar_solapas() en listados.py, asi que aca no se decide nada.
+{% endcomment %}
+<ul class="nav nav-pills mb-3 flex-wrap gap-1">
+    {% for solapa in solapas %}
+        <li class="nav-item">
+            <a class="nav-link {% if solapa.activa %}active{% endif %}"
+               href="{{ solapa.direccion }}">
+                {{ solapa.etiqueta }}
+                <span class="badge text-bg-light ms-1">{{ solapa.cantidad }}</span>
+            </a>
+        </li>
+    {% endfor %}
+</ul>

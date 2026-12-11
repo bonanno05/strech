@@ -1,4 +1,5 @@
 {% extends 'panel/base.html' %}
+{% load panel_extras %}
 
 {% block titulo %}Servicio técnico — Panel Strech{% endblock %}
 {% block nav_reparaciones %}active{% endblock %}
@@ -12,23 +13,7 @@
     </a>
 </div>
 
-<ul class="nav nav-pills mb-3 flex-wrap gap-1">
-    <li class="nav-item">
-        <a class="nav-link {% if estado_filtro == 'activas' %}active{% endif %}"
-           href="?estado=activas">En el taller</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if estado_filtro == 'entregadas' %}active{% endif %}"
-           href="?estado=entregadas">Entregadas</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if estado_filtro == 'todas' %}active{% endif %}"
-           href="?estado=todas">
-            Todas
-            <span class="badge text-bg-light ms-1">{{ total }}</span>
-        </a>
-    </li>
-</ul>
+{% include 'panel/partes/solapas.html' %}
 
 {% if reparaciones %}
     <div class="card">
@@ -36,10 +21,14 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Código</th>
-                        <th>Equipo</th>
-                        <th>Cliente</th>
-                        <th>Ingreso</th>
+                        {% encabezado_ordenable 'codigo' 'Código' %}
+                        {% encabezado_ordenable 'equipo' 'Equipo' %}
+                        {% encabezado_ordenable 'cliente' 'Cliente' %}
+                        {% encabezado_ordenable 'ingreso' 'Ingreso' %}
+                        {% comment %}
+                        El estado no se puede ordenar: no es un campo de la
+                        tabla, se deduce del ultimo cambio registrado.
+                        {% endcomment %}
                         <th>Estado</th>
                         <th></th>
                     </tr>

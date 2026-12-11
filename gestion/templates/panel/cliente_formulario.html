@@ -29,42 +29,13 @@
                     {% csrf_token %}
 
                     <div class="row">
-                        <div class="col-6 mb-3">
-                            <label for="{{ formulario.nombre.id_for_label }}"
-                                   class="form-label">{{ formulario.nombre.label }}</label>
-                            {{ formulario.nombre }}
-                            {% for error in formulario.nombre.errors %}
-                                <div class="text-danger small mt-1">{{ error }}</div>
-                            {% endfor %}
-                        </div>
-                        <div class="col-6 mb-3">
-                            <label for="{{ formulario.apellido.id_for_label }}"
-                                   class="form-label">{{ formulario.apellido.label }}</label>
-                            {{ formulario.apellido }}
-                            {% for error in formulario.apellido.errors %}
-                                <div class="text-danger small mt-1">{{ error }}</div>
-                            {% endfor %}
-                        </div>
+                    {% include 'partes/campo.html' with campo=formulario.nombre clase='col-6 mb-3' %}
+                    {% include 'partes/campo.html' with campo=formulario.apellido clase='col-6 mb-3' %}
                     </div>
 
-                    <div class="mb-3">
-                        <label for="{{ formulario.whatsapp.id_for_label }}"
-                               class="form-label">{{ formulario.whatsapp.label }}</label>
-                        {{ formulario.whatsapp }}
-                        <div class="form-text">{{ formulario.whatsapp.help_text }}</div>
-                        {% for error in formulario.whatsapp.errors %}
-                            <div class="text-danger small mt-1">{{ error }}</div>
-                        {% endfor %}
-                    </div>
+                    {% include 'partes/campo.html' with campo=formulario.whatsapp %}
 
-                    <div class="mb-4">
-                        <label for="{{ formulario.correo.id_for_label }}"
-                               class="form-label">{{ formulario.correo.label }}</label>
-                        {{ formulario.correo }}
-                        {% for error in formulario.correo.errors %}
-                            <div class="text-danger small mt-1">{{ error }}</div>
-                        {% endfor %}
-                    </div>
+                    {% include 'partes/campo.html' with campo=formulario.correo clase='mb-4' %}
 
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-primary">

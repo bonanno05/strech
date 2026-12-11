@@ -91,5 +91,11 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{% comment %}
+Cada pantalla del panel agrega aca el script que necesita, y solo ese.
+Hoy lo usa una sola: la del mensaje generado.
+{% endcomment %}
+{% block scripts %}{% endblock %}
 </body>
 </html>

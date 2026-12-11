@@ -1,0 +1,21 @@
+{% comment %}
+Una casilla de verificación. Va aparte de campo.html porque el orden cambia:
+en una casilla el cuadradito va antes de la etiqueta, no después.
+
+    {% include 'partes/campo_casilla.html' with campo=formulario.activo %}
+{% endcomment %}
+<div class="form-check mb-3">
+    {{ campo }}
+
+    <label for="{{ campo.id_for_label }}" class="form-check-label">
+        {{ campo.label }}
+    </label>
+
+    {% if campo.help_text %}
+        <div class="form-text">{{ campo.help_text }}</div>
+    {% endif %}
+
+    {% for error in campo.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+    {% endfor %}
+</div>

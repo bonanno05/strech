@@ -1,4 +1,5 @@
 {% extends 'panel/base.html' %}
+{% load static %}
 
 {% block titulo %}Mensaje — Panel Strech{% endblock %}
 {% block nav_plantillas %}active{% endblock %}
@@ -19,6 +20,26 @@
                           aria-label="Mensaje generado">{{ texto }}</textarea>
 
                 <div class="d-flex flex-wrap gap-2">
+                    {% if enlace_whatsapp %}
+                        {% comment %}
+                        wa.me es una dirección común de WhatsApp: abre el chat
+                        de ese número con el texto ya escrito. No usa la API
+                        de WhatsApp Business, que es paga: es un link.
+
+                        El texto se manda acá tal como lo generó el servidor.
+                        Si el vendedor lo edita en el recuadro, mensaje.js
+                        actualiza el enlace mientras escribe. Sin JavaScript
+                        el botón sigue andando, con el texto original.
+                        {% endcomment %}
+                        <a href="{{ enlace_whatsapp }}?text={{ texto|urlencode:"" }}"
+                           id="abrir-whatsapp"
+                           data-whatsapp="{{ enlace_whatsapp }}"
+                           target="_blank" rel="noopener"
+                           class="btn btn-success">
+                            Abrir en WhatsApp
+                        </a>
+                    {% endif %}
+
                     <button type="button" id="copiar" class="btn btn-primary">
                         Copiar
                     </button>
@@ -34,8 +55,13 @@
                 </div>
 
                 <p class="text-body-secondary small mt-3 mb-0">
-                    Podés editarlo acá antes de copiarlo. El texto no se guarda:
+                    Podés editarlo acá antes de mandarlo. El texto no se guarda:
                     se arma cada vez que entrás.
+                    {% if enlace_whatsapp %}
+                        &ldquo;Abrir en WhatsApp&rdquo; abre el chat de
+                        {{ destinatario }} con el mensaje ya escrito; el envío
+                        lo hacés vos.
+                    {% endif %}
                 </p>
 
             </div>
@@ -61,27 +87,10 @@
     </div>
 </div>
 
-<script>
-// Copiar al portapapeles. Es el unico JavaScript del sistema, y esta previsto
-// en el apartado 4.2 del informe: "se utiliza de manera puntual, sin
-// incorporar ningun framework".
-document.getElementById('copiar').addEventListener('click', function () {
-    var area = document.getElementById('mensaje');
-    var boton = document.getElementById('copiar');
 
-    area.select();
 
-    navigator.clipboard.writeText(area.value).then(function () {
-        boton.textContent = 'Copiado';
-        boton.classList.remove('btn-primary');
-        boton.classList.add('btn-success');
-        setTimeout(function () {
-            boton.textContent = 'Copiar';
-            boton.classList.remove('btn-success');
-            boton.classList.add('btn-primary');
-        }, 2000);
-    });
-});
-</script>
+{% endblock %}
 
+{% block scripts %}
+<script src="{% static 'js/mensaje.js' %}"></script>
 {% endblock %}
