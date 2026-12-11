@@ -1,0 +1,87 @@
+{% extends 'panel/base.html' %}
+
+{% block titulo %}Mensaje — Panel Strech{% endblock %}
+{% block nav_plantillas %}active{% endblock %}
+
+{% block contenido %}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <a href="{{ volver }}" class="btn btn-sm btn-outline-secondary">&larr; Volver</a>
+    <h1 class="h4 mb-0">Mensaje para {{ titulo }}</h1>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-8">
+        <div class="card">
+            <div class="card-body">
+
+                <textarea id="mensaje" class="form-control mb-3" rows="6"
+                          aria-label="Mensaje generado">{{ texto }}</textarea>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" id="copiar" class="btn btn-primary">
+                        Copiar
+                    </button>
+
+                    {% if cuantas > 1 %}
+                        <a href="{% url 'panel_generar_mensaje' tipo objeto_id %}"
+                           class="btn btn-outline-secondary">
+                            Probar otra redacción
+                        </a>
+                    {% endif %}
+
+                    <a href="{{ volver }}" class="btn btn-outline-secondary">Listo</a>
+                </div>
+
+                <p class="text-body-secondary small mt-3 mb-0">
+                    Podés editarlo acá antes de copiarlo. El texto no se guarda:
+                    se arma cada vez que entrás.
+                </p>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4 mt-3 mt-lg-0">
+        <div class="alert alert-light border">
+            <p class="small mb-1 fw-semibold">Plantilla usada</p>
+            <p class="small mb-2">{{ plantilla.nombre }}</p>
+            {% if cuantas > 1 %}
+                <p class="small text-body-secondary mb-0">
+                    Hay {{ cuantas }} plantillas de este tipo. El sistema eligió
+                    una; podés pedir otra.
+                </p>
+            {% else %}
+                <p class="small text-body-secondary mb-0">
+                    Es la única de este tipo. Si cargás más, el sistema va
+                    alternando entre ellas.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Copiar al portapapeles. Es el unico JavaScript del sistema, y esta previsto
+// en el apartado 4.2 del informe: "se utiliza de manera puntual, sin
+// incorporar ningun framework".
+document.getElementById('copiar').addEventListener('click', function () {
+    var area = document.getElementById('mensaje');
+    var boton = document.getElementById('copiar');
+
+    area.select();
+
+    navigator.clipboard.writeText(area.value).then(function () {
+        boton.textContent = 'Copiado';
+        boton.classList.remove('btn-primary');
+        boton.classList.add('btn-success');
+        setTimeout(function () {
+            boton.textContent = 'Copiar';
+            boton.classList.remove('btn-success');
+            boton.classList.add('btn-primary');
+        }, 2000);
+    });
+});
+</script>
+
+{% endblock %}

@@ -133,6 +133,10 @@
 
                             <td class="text-end">
                                 <div class="d-flex gap-1 justify-content-end">
+                                    <a href="{% url 'panel_generar_mensaje' 'producto' producto.id %}"
+                                       class="btn btn-sm btn-outline-secondary">
+                                        Mensaje
+                                    </a>
                                     <a href="{% url 'panel_producto_editar' producto.id %}"
                                        class="btn btn-sm btn-outline-primary">
                                         Editar

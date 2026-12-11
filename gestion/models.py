@@ -215,3 +215,20 @@ class PlantillaMensaje(models.Model):
 
     def __str__(self):
         return self.nombre
+
+
+# Campos variables que admite cada tipo de plantilla de mensaje.
+#
+# Se define aca, al lado del modelo, porque es parte de lo que significa cada
+# tipo: una plantilla de reparacion no puede hablar de precios, y una de
+# producto no tiene un cliente al que saludar.
+#
+# Lo usan dos cosas: el formulario, para avisarle al vendedor si escribio un
+# campo que no existe, y la vista que arma el mensaje, para saber con que
+# reemplazar cada hueco.
+CAMPOS_POR_TIPO = {
+    'cliente': ['nombre', 'apellido'],
+    'producto': ['producto', 'precio', 'moneda', 'stock'],
+    'pedido': ['nombre', 'numero', 'total', 'moneda', 'estado'],
+    'reparacion': ['nombre', 'equipo', 'codigo', 'estado'],
+}

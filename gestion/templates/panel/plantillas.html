@@ -1,0 +1,138 @@
+{% extends 'panel/base.html' %}
+
+{% block titulo %}Mensajes — Panel Strech{% endblock %}
+{% block nav_plantillas %}active{% endblock %}
+
+{% block contenido %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Plantillas de mensaje</h1>
+    <a href="{% url 'panel_plantilla_nueva' %}" class="btn btn-primary">
+        Nueva plantilla
+    </a>
+</div>
+
+<div class="alert alert-light border">
+    <p class="small mb-2">
+        Escribí el mensaje una vez con <strong>huecos entre llaves</strong>.
+        Al generarlo, el sistema los reemplaza con los datos reales.
+    </p>
+    <p class="small mb-0 text-body-secondary">
+        Si cargás <strong>varias del mismo tipo</strong>, el sistema elige una
+        al azar cada vez. Así no mandás siempre el mismo texto.
+    </p>
+</div>
+
+{% if plantillas %}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Plantilla</th>
+                        <th>Tipo</th>
+                        <th>Texto</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for plantilla in plantillas %}
+                        <tr>
+                            <td class="fw-semibold">{{ plantilla.nombre }}</td>
+                            <td>
+                                <span class="badge text-bg-secondary">
+                                    {{ plantilla.get_tipo_display }}
+                                </span>
+                            </td>
+                            <td class="small text-body-secondary"
+                                style="max-width: 380px;">
+                                {{ plantilla.cuerpo|truncatechars:110 }}
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex gap-1 justify-content-end">
+                                    <a href="{% url 'panel_plantilla_editar' plantilla.id %}"
+                                       class="btn btn-sm btn-outline-primary">Editar</a>
+                                    <form method="post"
+                                          action="{% url 'panel_plantilla_borrar' plantilla.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger">
+                                            Eliminar
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-warning">
+        <p class="mb-1 fw-semibold">Todavía no hay ninguna plantilla</p>
+        <p class="mb-0 small">
+            Hasta que cargues al menos una, el botón «Generar mensaje» de las
+            fichas no va a tener nada que usar.
+        </p>
+    </div>
+{% endif %}
+
+<div class="card mt-4">
+    <div class="card-body">
+        <h2 class="h6 mb-3">Qué campos podés usar en cada tipo</h2>
+        <div class="row g-3">
+
+            <div class="col-12 col-md-6">
+                <div class="border rounded p-3 h-100">
+                    <p class="fw-semibold mb-1">Producto</p>
+                    <p class="small font-monospace mb-2">
+                        {producto} {precio} {moneda} {stock}
+                    </p>
+                    <p class="small text-body-secondary mb-0">
+                        Para anunciar que llegó mercadería.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="border rounded p-3 h-100">
+                    <p class="fw-semibold mb-1">Pedido</p>
+                    <p class="small font-monospace mb-2">
+                        {nombre} {numero} {total} {moneda} {estado}
+                    </p>
+                    <p class="small text-body-secondary mb-0">
+                        Para avisar que se confirmó una venta.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="border rounded p-3 h-100">
+                    <p class="fw-semibold mb-1">Reparación</p>
+                    <p class="small font-monospace mb-2">
+                        {nombre} {equipo} {codigo} {estado}
+                    </p>
+                    <p class="small text-body-secondary mb-0">
+                        Para avisar en qué anda un equipo.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="border rounded p-3 h-100">
+                    <p class="fw-semibold mb-1">Cliente</p>
+                    <p class="small font-monospace mb-2">
+                        {nombre} {apellido}
+                    </p>
+                    <p class="small text-body-secondary mb-0">
+                        Para respuestas generales.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

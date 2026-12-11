@@ -45,9 +45,14 @@
                             Restablecer la contraseña
                         </button>
                     </form>
-                    <p class="text-body-secondary small mt-2 mb-0">
+                    <p class="text-body-secondary small mt-2 mb-3">
                         Genera una contraseña nueva al azar y te la muestra una sola vez.
                     </p>
+
+                    <a href="{% url 'panel_generar_mensaje' 'cliente' cliente.id %}"
+                       class="btn btn-sm btn-outline-primary w-100">
+                        Generar mensaje
+                    </a>
                 {% else %}
                     <p class="text-body-secondary small mb-0">
                         Esta cuenta está dada de baja y no admite cambios.

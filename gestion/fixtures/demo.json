@@ -2,17 +2,23 @@
 {
   "model": "gestion.categoria",
   "pk": 1,
-  "fields": { "nombre": "Celulares" }
+  "fields": {
+    "nombre": "Celulares"
+  }
 },
 {
   "model": "gestion.categoria",
   "pk": 2,
-  "fields": { "nombre": "Accesorios" }
+  "fields": {
+    "nombre": "Accesorios"
+  }
 },
 {
   "model": "gestion.categoria",
   "pk": 3,
-  "fields": { "nombre": "Audio" }
+  "fields": {
+    "nombre": "Audio"
+  }
 },
 {
   "model": "gestion.producto",
@@ -129,6 +135,96 @@
     "moneda": "ARS",
     "stock": 0,
     "activo": true
+  }
+},
+{
+  "model": "gestion.plantillamensaje",
+  "pk": 1,
+  "fields": {
+    "nombre": "Ingreso de stock",
+    "tipo": "producto",
+    "cuerpo": "Llegó el {producto}. Precio: {precio} {moneda}.\nQuedan {stock} unidades. Consultá por WhatsApp."
+  }
+},
+{
+  "model": "gestion.plantillamensaje",
+  "pk": 2,
+  "fields": {
+    "nombre": "Disponibilidad corta",
+    "tipo": "producto",
+    "cuerpo": "Disponible: {producto} a {precio} {moneda}.\nÚltimas {stock} unidades."
+  }
+},
+{
+  "model": "gestion.plantillamensaje",
+  "pk": 3,
+  "fields": {
+    "nombre": "Nuevo ingreso",
+    "tipo": "producto",
+    "cuerpo": "Nuevo ingreso: {producto}, {precio} {moneda}.\nEscribinos para reservarlo antes de que se agote."
+  }
+},
+{
+  "model": "gestion.plantillamensaje",
+  "pk": 4,
+  "fields": {
+    "nombre": "Pedido confirmado",
+    "tipo": "pedido",
+    "cuerpo": "Hola {nombre}, confirmamos tu pedido número {numero} por {total} {moneda}.\nCoordinamos la entrega por acá."
+  }
+},
+{
+  "model": "gestion.plantillamensaje",
+  "pk": 5,
+  "fields": {
+    "nombre": "Estado del pedido",
+    "tipo": "pedido",
+    "cuerpo": "{nombre}, tu pedido número {numero} está {estado}.\nTotal: {total} {moneda}. Cualquier duda, escribime."
+  }
+},
+{
+  "model": "gestion.plantillamensaje",
+  "pk": 6,
+  "fields": {
+    "nombre": "Equipo listo",
+    "tipo": "reparacion",
+    "cuerpo": "Hola {nombre}, tu {equipo} ya está {estado}.\nPodés pasar a retirarlo cuando quieras."
+  }
+},
+{
+  "model": "gestion.plantillamensaje",
+  "pk": 7,
+  "fields": {
+    "nombre": "Novedades de la reparación",
+    "tipo": "reparacion",
+    "cuerpo": "{nombre}, novedades de tu {equipo}: {estado}.\nTu código de seguimiento es {codigo}."
+  }
+},
+{
+  "model": "gestion.plantillamensaje",
+  "pk": 8,
+  "fields": {
+    "nombre": "Aviso de ingreso al taller",
+    "tipo": "reparacion",
+    "cuerpo": "Hola {nombre}, recibimos tu {equipo}.\nPodés seguir el estado con el código {codigo} desde nuestra página."
+  }
+},
+{
+  "model": "gestion.plantillamensaje",
+  "pk": 9,
+  "fields": {
+    "nombre": "Respuesta a consulta",
+    "tipo": "cliente",
+    "cuerpo": "Hola {nombre}, gracias por escribirnos.\nContame qué estás buscando y te paso disponibilidad."
+  }
+},
+{
+  "model": "gestion.plantillamensaje",
+  "pk": 10,
+  "fields": {
+    "nombre": "Saludo",
+    "tipo": "cliente",
+    "cuerpo": "{nombre}, ¿cómo va? Cualquier cosa que necesites, estoy por acá."
   }
 }
 ]

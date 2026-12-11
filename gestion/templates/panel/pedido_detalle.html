@@ -89,10 +89,14 @@
                     </p>
                 {% endif %}
                 <hr>
-                <p class="mb-0 small text-body-secondary">
+                <p class="mb-3 small text-body-secondary">
                     Enviado el {{ pedido.fecha|date:"d/m/Y" }} a las
                     {{ pedido.fecha|date:"H:i" }}
                 </p>
+                <a href="{% url 'panel_generar_mensaje' 'pedido' pedido.id %}"
+                   class="btn btn-sm btn-outline-primary w-100">
+                    Generar mensaje
+                </a>
             </div>
         </div>
 

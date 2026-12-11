@@ -1,0 +1,103 @@
+{% extends 'panel/base.html' %}
+
+{% block titulo %}
+    {% if es_nueva %}Nueva plantilla{% else %}Editar plantilla{% endif %} — Panel Strech
+{% endblock %}
+{% block nav_plantillas %}active{% endblock %}
+
+{% block contenido %}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <a href="{% url 'panel_plantillas' %}" class="btn btn-sm btn-outline-secondary">
+        &larr; Mensajes
+    </a>
+    <h1 class="h4 mb-0">
+        {% if es_nueva %}Nueva plantilla{% else %}{{ plantilla.nombre }}{% endif %}
+    </h1>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-7">
+        <div class="card">
+            <div class="card-body">
+
+                {% for error in formulario.non_field_errors %}
+                    <div class="alert alert-danger py-2 small">{{ error }}</div>
+                {% endfor %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ formulario.nombre.id_for_label }}"
+                               class="form-label">{{ formulario.nombre.label }}</label>
+                        {{ formulario.nombre }}
+                        <div class="form-text">{{ formulario.nombre.help_text }}</div>
+                        {% for error in formulario.nombre.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ formulario.tipo.id_for_label }}"
+                               class="form-label">{{ formulario.tipo.label }}</label>
+                        {{ formulario.tipo }}
+                        <div class="form-text">{{ formulario.tipo.help_text }}</div>
+                        {% for error in formulario.tipo.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ formulario.cuerpo.id_for_label }}"
+                               class="form-label">{{ formulario.cuerpo.label }}</label>
+                        {{ formulario.cuerpo }}
+                        {% for error in formulario.cuerpo.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            {% if es_nueva %}Guardar la plantilla{% else %}Guardar cambios{% endif %}
+                        </button>
+                        <a href="{% url 'panel_plantillas' %}"
+                           class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5 mt-3 mt-lg-0">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Campos disponibles</h2>
+
+                <p class="small fw-semibold mb-1">Producto</p>
+                <p class="small font-monospace mb-3">{producto} {precio} {moneda} {stock}</p>
+
+                <p class="small fw-semibold mb-1">Pedido</p>
+                <p class="small font-monospace mb-3">{nombre} {numero} {total} {moneda} {estado}</p>
+
+                <p class="small fw-semibold mb-1">Reparación</p>
+                <p class="small font-monospace mb-3">{nombre} {equipo} {codigo} {estado}</p>
+
+                <p class="small fw-semibold mb-1">Cliente</p>
+                <p class="small font-monospace mb-3">{nombre} {apellido}</p>
+
+                <hr>
+
+                <p class="small text-body-secondary mb-1">Por ejemplo:</p>
+                <p class="small font-monospace mb-0">
+                    ¡Llegó el {producto}! Precio: {precio} {moneda}.<br>
+                    Quedan {stock} unidades.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

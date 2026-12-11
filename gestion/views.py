@@ -1,3 +1,4 @@
+import random
 import secrets
 from decimal import Decimal
 
@@ -9,14 +10,22 @@ from django.db import transaction
 from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
-from .forms import FormularioCliente, FormularioProducto, FormularioReparacion
+from .forms import (
+    FormularioCliente,
+    FormularioPlantilla,
+    FormularioProducto,
+    FormularioReparacion,
+)
 from .models import (
+    CAMPOS_POR_TIPO,
     CambioEstado,
     Categoria,
     Cliente,
     DetallePedido,
     Pedido,
+    PlantillaMensaje,
     Producto,
     Reparacion,
 )
@@ -1294,3 +1303,214 @@ def seguimiento(request):
         'no_encontrada': no_encontrada,
     }
     return render(request, 'seguimiento.html', contexto)
+
+
+# ---------------------------------------------------------------------------
+# MENSAJES
+#
+# El vendedor escribe la plantilla una vez, con huecos entre llaves. El
+# sistema los reemplaza con los datos reales y le deja el texto listo para
+# copiar. El mensaje armado NO se guarda: se arma cada vez que se pide,
+# porque el envio lo hace el vendedor por fuera del sistema y no hay forma de
+# saber si llego a mandarlo.
+# ---------------------------------------------------------------------------
+
+
+def texto_o_vacio(valor):
+    """Convierte un valor a texto. Si no hay nada, devuelve texto vacio."""
+    if valor is None:
+        return ''
+    return str(valor)
+
+
+def armar_datos_de_plantilla(tipo, objeto):
+    """Devuelve con que se reemplaza cada hueco, segun el tipo de plantilla."""
+    if tipo == PlantillaMensaje.Tipo.CLIENTE:
+        return {
+            'nombre': texto_o_vacio(objeto.nombre),
+            'apellido': texto_o_vacio(objeto.apellido),
+        }
+
+    if tipo == PlantillaMensaje.Tipo.PRODUCTO:
+        return {
+            'producto': texto_o_vacio(objeto.nombre),
+            'precio': texto_o_vacio(objeto.precio),
+            'moneda': texto_o_vacio(objeto.moneda),
+            'stock': texto_o_vacio(objeto.stock),
+        }
+
+    if tipo == PlantillaMensaje.Tipo.PEDIDO:
+        return {
+            'nombre': texto_o_vacio(objeto.cliente.nombre),
+            'numero': texto_o_vacio(objeto.id),
+            'total': texto_o_vacio(objeto.importe_total),
+            'moneda': texto_o_vacio(objeto.moneda),
+            'estado': objeto.get_estado_display(),
+        }
+
+    if tipo == PlantillaMensaje.Tipo.REPARACION:
+        return {
+            'nombre': texto_o_vacio(objeto.cliente.nombre),
+            'equipo': texto_o_vacio(objeto.modelo_equipo),
+            'codigo': texto_o_vacio(objeto.codigo_seguimiento),
+            'estado': objeto.estado_actual(),
+        }
+
+    return {}
+
+
+def completar_plantilla(cuerpo, datos):
+    """Reemplaza cada hueco del texto por su valor.
+
+    Se usa replace y no el format() de Python a proposito. Si el vendedor
+    escribiera un hueco mal, por ejemplo {precioo}, format() lanzaria un error
+    y la pantalla se caeria. Con replace, ese hueco queda sin reemplazar y se
+    ve en el texto: es un error visible, no una caida.
+    """
+    texto = cuerpo
+    for clave in datos:
+        hueco = '{' + clave + '}'
+        texto = texto.replace(hueco, datos[clave])
+    return texto
+
+
+@login_required
+def panel_plantillas(request):
+    """Lista las plantillas de mensaje. RF-29."""
+    plantillas = PlantillaMensaje.objects.all().order_by('tipo', 'nombre')
+
+    # Cuantas hay de cada tipo, para avisar si falta alguna.
+    conteos = {}
+    for valor, etiqueta in PlantillaMensaje.Tipo.choices:
+        conteos[valor] = PlantillaMensaje.objects.filter(tipo=valor).count()
+
+    contexto = {
+        'plantillas': plantillas,
+        'tipos': PlantillaMensaje.Tipo.choices,
+        'conteos': conteos,
+        'campos_por_tipo': CAMPOS_POR_TIPO,
+    }
+    return render(request, 'panel/plantillas.html', contexto)
+
+
+@login_required
+def panel_plantilla_nueva(request):
+    """Alta de una plantilla. RF-29."""
+    if request.method == 'POST':
+        formulario = FormularioPlantilla(request.POST)
+        if formulario.is_valid():
+            plantilla = formulario.save()
+            messages.success(request, 'Se guardó la plantilla "%s".' % plantilla.nombre)
+            return redirect('panel_plantillas')
+    else:
+        formulario = FormularioPlantilla()
+
+    contexto = {
+        'formulario': formulario,
+        'es_nueva': True,
+        'campos_por_tipo': CAMPOS_POR_TIPO,
+    }
+    return render(request, 'panel/plantilla_formulario.html', contexto)
+
+
+@login_required
+def panel_plantilla_editar(request, plantilla_id):
+    """Modificacion de una plantilla. RF-29."""
+    plantilla = get_object_or_404(PlantillaMensaje, pk=plantilla_id)
+
+    if request.method == 'POST':
+        formulario = FormularioPlantilla(request.POST, instance=plantilla)
+        if formulario.is_valid():
+            formulario.save()
+            messages.success(request, 'Se guardaron los cambios.')
+            return redirect('panel_plantillas')
+    else:
+        formulario = FormularioPlantilla(instance=plantilla)
+
+    contexto = {
+        'formulario': formulario,
+        'plantilla': plantilla,
+        'es_nueva': False,
+        'campos_por_tipo': CAMPOS_POR_TIPO,
+    }
+    return render(request, 'panel/plantilla_formulario.html', contexto)
+
+
+@login_required
+def panel_plantilla_borrar(request, plantilla_id):
+    """Elimina una plantilla.
+
+    Es el unico borrado real del sistema, y se puede porque una plantilla no
+    es un registro del negocio: es una configuracion que el vendedor escribio
+    y nada la referencia. Los mensajes ya generados no se guardan, asi que no
+    queda nada apuntando a ella.
+    """
+    if request.method != 'POST':
+        return redirect('panel_plantillas')
+
+    plantilla = get_object_or_404(PlantillaMensaje, pk=plantilla_id)
+    nombre = plantilla.nombre
+    plantilla.delete()
+
+    messages.success(request, 'Se eliminó la plantilla "%s".' % nombre)
+    return redirect('panel_plantillas')
+
+
+@login_required
+def panel_generar_mensaje(request, tipo, objeto_id):
+    """Arma un mensaje a partir de una plantilla del tipo pedido. RF-30 y RF-31."""
+    # Segun el tipo se busca en una tabla distinta, y se guarda a donde
+    # volver cuando el vendedor termine.
+    if tipo == PlantillaMensaje.Tipo.CLIENTE:
+        objeto = get_object_or_404(Cliente, pk=objeto_id)
+        titulo = str(objeto)
+        volver = reverse('panel_cliente_detalle', args=[objeto_id])
+
+    elif tipo == PlantillaMensaje.Tipo.PRODUCTO:
+        objeto = get_object_or_404(Producto, pk=objeto_id)
+        titulo = objeto.nombre
+        volver = reverse('panel_productos')
+
+    elif tipo == PlantillaMensaje.Tipo.PEDIDO:
+        objeto = get_object_or_404(
+            Pedido.objects.select_related('cliente'), pk=objeto_id)
+        titulo = 'Pedido %d' % objeto.id
+        volver = reverse('panel_pedido_detalle', args=[objeto_id])
+
+    elif tipo == PlantillaMensaje.Tipo.REPARACION:
+        objeto = get_object_or_404(
+            Reparacion.objects.select_related('cliente'), pk=objeto_id)
+        titulo = objeto.modelo_equipo
+        volver = reverse('panel_reparacion_detalle', args=[objeto_id])
+
+    else:
+        raise Http404('Ese tipo de mensaje no existe.')
+
+    plantillas = list(PlantillaMensaje.objects.filter(tipo=tipo))
+
+    if len(plantillas) == 0:
+        messages.error(
+            request,
+            'Todavía no hay ninguna plantilla de tipo "%s". Cargá una primero.'
+            % tipo)
+        return redirect('panel_plantillas')
+
+    # Si hay varias, se elige una al azar. Esa es la variedad que reemplaza al
+    # asistente con inteligencia artificial de la propuesta inicial: el
+    # vendedor carga tres o cuatro redacciones distintas y no manda siempre el
+    # mismo texto.
+    elegida = random.choice(plantillas)
+
+    datos = armar_datos_de_plantilla(tipo, objeto)
+    texto = completar_plantilla(elegida.cuerpo, datos)
+
+    contexto = {
+        'tipo': tipo,
+        'objeto_id': objeto_id,
+        'titulo': titulo,
+        'volver': volver,
+        'plantilla': elegida,
+        'texto': texto,
+        'cuantas': len(plantillas),
+    }
+    return render(request, 'panel/mensaje.html', contexto)

@@ -6,9 +6,11 @@ no sea negativo, que el nombre no supere el largo maximo y que no falte nada
 obligatorio. Es lo que en el apartado 4.2 del informe se menciona como
 "validacion de formularios incluida" al justificar la eleccion de Django.
 """
+import re
+
 from django import forms
 
-from .models import Cliente, Producto, Reparacion
+from .models import CAMPOS_POR_TIPO, Cliente, PlantillaMensaje, Producto, Reparacion
 
 
 class FormularioProducto(forms.ModelForm):
@@ -203,4 +205,64 @@ class FormularioReparacion(forms.ModelForm):
                 'Ya hay un cliente registrado con ese número. Elegilo de la lista.')
 
         datos['nuevo_whatsapp'] = whatsapp
+        return datos
+
+
+class FormularioPlantilla(forms.ModelForm):
+    """Alta y edicion de una plantilla de mensaje. RF-29."""
+
+    class Meta:
+        model = PlantillaMensaje
+        fields = ['nombre', 'tipo', 'cuerpo']
+
+        labels = {
+            'nombre': 'Nombre de la plantilla',
+            'tipo': 'Tipo',
+            'cuerpo': 'Texto del mensaje',
+        }
+
+        help_texts = {
+            'nombre': 'Para reconocerla en la lista. Por ejemplo: "Aviso de equipo listo".',
+            'tipo': 'Define desde dónde se puede usar y qué campos tenés disponibles.',
+        }
+
+        widgets = {
+            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
+            'tipo': forms.Select(attrs={'class': 'form-select'}),
+            'cuerpo': forms.Textarea(attrs={'class': 'form-control', 'rows': 5}),
+        }
+
+    def clean(self):
+        """Revisa que los huecos del texto existan para ese tipo de plantilla.
+
+        Sin esto, el vendedor se enteraria del error recien al generar el
+        mensaje, cuando viera el hueco sin rellenar en el texto que esta por
+        enviarle a un cliente.
+        """
+        datos = super().clean()
+
+        tipo = datos.get('tipo')
+        cuerpo = datos.get('cuerpo')
+
+        if tipo is None or cuerpo is None:
+            return datos
+
+        permitidos = CAMPOS_POR_TIPO.get(tipo, [])
+
+        # Busca todo lo que este escrito entre llaves.
+        usados = re.findall(r'\{([a-zA-Z_]+)\}', cuerpo)
+
+        desconocidos = []
+        for campo in usados:
+            if campo not in permitidos and campo not in desconocidos:
+                desconocidos.append(campo)
+
+        if len(desconocidos) > 0:
+            raise forms.ValidationError(
+                'Estos campos no existen en una plantilla de tipo "%s": %s. '
+                'Los que podés usar son: %s.'
+                % (tipo,
+                   ', '.join(desconocidos),
+                   ', '.join(permitidos)))
+
         return datos
