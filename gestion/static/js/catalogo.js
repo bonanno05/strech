@@ -65,18 +65,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
     campo.addEventListener('input', filtrar);
 
-    /* El boton Buscar deja de ser necesario, porque el filtrado ya pasa
-       mientras se escribe. Se oculta desde aca y no desde la plantilla: asi,
-       si este archivo no corre, el boton sigue estando.
+    /* Este archivo no toca el selector de categoria ni el boton Buscar.
 
-       Se usa la clase d-none de Bootstrap y no el atributo hidden. El
-       atributo no alcanza: la columna del boton tiene la clase d-grid, que
-       fija el display con !important y le gana. d-none tambien lleva
-       !important, asi que es la que corresponde usar aca. */
-    var boton = document.querySelector('[data-boton-buscar]');
-    if (boton !== null) {
-        boton.classList.add('d-none');
-    }
+       El boton queda siempre a la vista y es lo unico que aplica los
+       filtros: se escribe, se elige una categoria, se aprieta Buscar y el
+       servidor responde. Lo mismo con JavaScript y sin el.
+
+       Antes el boton se escondia, porque con el filtrado en vivo parecia no
+       hacer falta. Eso rompio el selector de categoria -que lo resuelve el
+       servidor y necesitaba que alguien mandara el formulario-, y dejo al
+       boton sin funcion cuando se intento arreglarlo mandando el formulario
+       solo. La forma simple es que el boton haga una cosa y se vea.
+
+       Lo unico que agrega este archivo, entonces, es adelantar el filtrado
+       por texto mientras se escribe. */
 
     /* Puede haber texto escrito de antes, si la pagina se cargo con ?q=.
        En ese caso el servidor ya filtro, pero filtrar de nuevo no molesta y

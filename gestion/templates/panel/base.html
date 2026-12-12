@@ -100,6 +100,13 @@ despues, en estilos.css, solo le cambia los grises por los nuestros.
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 {% comment %}
+Esconde la barra al bajar y la trae de vuelta al subir. Va en las dos
+plantillas base porque las dos tienen barra. Se carga despues de Bootstrap
+porque escucha el evento con que Bootstrap abre el menu de celular.
+{% endcomment %}
+<script src="{% static 'js/barra.js' %}"></script>
+
+{% comment %}
 Cada pantalla del panel agrega aca el script que necesita, y solo ese.
 Hoy lo usa una sola: la del mensaje generado.
 {% endcomment %}

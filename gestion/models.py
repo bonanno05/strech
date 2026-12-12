@@ -70,6 +70,16 @@ class Producto(models.Model):
     # consulta a la tabla arrastre varios megabytes sin necesidad.
     imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
     activo = models.BooleanField(default=True)
+    # Un producto destacado aparece primero en el catalogo y con una etiqueta.
+    #
+    # Lo marca el vendedor, no lo deduce el sistema. Destacar es una decision
+    # comercial -que conviene empujar- y no el resultado de una cuenta: lo mas
+    # caro no suele ser lo que mas interesa vender.
+    #
+    # Ademas, deducirlo del precio seria incorrecto. Los precios conviven en
+    # pesos y en dolares, y el sistema no convierte divisas (restriccion
+    # declarada en el analisis). Comparar 28000 contra 185 da un ganador falso.
+    destacado = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = 'producto'

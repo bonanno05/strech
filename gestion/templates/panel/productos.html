@@ -81,6 +81,7 @@
                                 {% include 'partes/foto_producto.html' with producto=producto clase='foto-miniatura' %}
                                 <div>
                                 <div class="fw-semibold">{{ producto.nombre }}</div>
+                                {% include 'partes/etiqueta_destacado.html' with producto=producto %}
                                 {% if producto.stock == 0 and producto.activo %}
                                     <span class="badge text-bg-danger">Agotado</span>
                                 {% elif not producto.activo %}

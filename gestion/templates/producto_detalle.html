@@ -21,6 +21,7 @@
 
       <div class="col-12 col-md-7">
         <span class="badge text-bg-light mb-2">{{ producto.categoria.nombre }}</span>
+        {% include 'partes/etiqueta_destacado.html' with producto=producto clase='mb-2' %}
         <h1 class="h4">{{ producto.nombre }}</h1>
 
         <p class="fs-3 fw-semibold mb-2">

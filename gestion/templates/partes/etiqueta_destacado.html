@@ -1,0 +1,17 @@
+{% comment %}
+La etiqueta dorada de un producto destacado.
+
+Se usa así, pasándole el producto y la clase que define dónde se ubica:
+
+    {% include 'partes/etiqueta_destacado.html' with producto=producto clase='etiqueta-sobre-foto' %}
+
+Está en un archivo aparte porque aparece en tres lugares —el catálogo, la
+ficha del producto y la lista del panel— y conviene que el día que cambie
+el texto o la forma, cambie en los tres a la vez.
+
+Si el producto no está destacado no escribe nada, así quien la incluye no
+necesita preguntar antes.
+{% endcomment %}
+{% if producto.destacado %}
+    <span class="etiqueta-destacado {{ clase }}">Destacado</span>
+{% endif %}

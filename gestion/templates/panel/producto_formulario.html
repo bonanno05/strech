@@ -63,6 +63,8 @@
 
                     {% include 'partes/campo_casilla.html' with campo=formulario.activo %}
 
+                    {% include 'partes/campo_casilla.html' with campo=formulario.destacado %}
+
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-primary">
                             {% if es_nuevo %}Agregar al catálogo{% else %}Guardar cambios{% endif %}

@@ -28,6 +28,8 @@
      7. Encabezados de tabla que ordenan
      8. Cantidad en el carrito
      9. Fotos de los productos
+    10. Pantalla de bienvenida
+    11. Etiqueta de destacado
    =========================================================================== */
 
 
@@ -96,6 +98,7 @@
     --rojo-rgb: var(--acento-rgb);
     --amarillo-rgb: 217, 164, 65;
     --superficie-alta-rgb: 24, 28, 34;
+    --fondo-rgb: 0, 0, 0;
 
     --blanco: #ffffff;
 
@@ -118,6 +121,13 @@
        separarlos, se cambia una linea. */
     --rojo: var(--acento);
     --rojo-vivo: var(--acento-vivo);
+
+    /* El dorado de los productos destacados es el mismo amarillo, por el
+       mismo motivo que el rojo de peligro es el acento: dos tonos tan
+       parecidos que nadie los distingue no aportan nada y hay que mantener
+       los dos. Queda con nombre propio porque el codigo se lee mejor
+       diciendo "dorado" donde se habla de destacar. */
+    --dorado: var(--amarillo);
 }
 
 
@@ -312,6 +322,32 @@ small, .small {
 
 [data-bs-theme="dark"] .form-text {
     color: var(--texto-apagado);
+}
+
+/* --- Casillas de tildar ---
+
+   Bootstrap las deja con el fondo negro de la pagina y un borde apenas mas
+   claro: sin tildar, la casilla practicamente no se ve, y quien no sabe que
+   esta ahi no la busca.
+
+   Reciben el mismo tratamiento que los demas campos -un escalon por encima
+   del fondo, con el borde claro- para que se lea que hay algo que tocar. */
+[data-bs-theme="dark"] .form-check-input {
+    background-color: var(--superficie-alta);
+    border-color: var(--borde-claro);
+}
+
+/* Tildada va en el acento y no en el azul de Bootstrap, que es el unico
+   lugar del sistema donde todavia quedaba. Es el mismo color que marca la
+   solapa activa: en este sistema el acento significa "esto esta activo". */
+[data-bs-theme="dark"] .form-check-input:checked {
+    background-color: var(--acento);
+    border-color: var(--acento);
+}
+
+[data-bs-theme="dark"] .form-check-input:focus {
+    border-color: var(--acento-apagado);
+    box-shadow: 0 0 0 3px rgba(var(--acento-rgb), 0.15);
 }
 
 /* --- Avisos ---
@@ -658,6 +694,29 @@ a:focus-visible,
     z-index: 1030;
     padding-top: 0.6rem;
     padding-bottom: 0.6rem;
+    transition: transform 0.25s ease;
+}
+
+/* La clase la pone y la saca barra.js al hacer scroll.
+
+   Se mueve con transform y no cambiando la posicion ni el alto, porque
+   transform es lo unico que el navegador puede animar sin volver a calcular
+   donde va cada cosa de la pagina. Cualquier otra forma produce un
+   movimiento que se entrecorta.
+
+   El 100% es del alto de la barra, no de la pantalla: sube exactamente lo
+   que mide y no mas. */
+.barra-oculta {
+    transform: translateY(-100%);
+}
+
+/* Quien pidio en su sistema que las animaciones se reduzcan, por mareo o por
+   preferencia, recibe el mismo comportamiento sin el deslizamiento. */
+@media (prefers-reduced-motion: reduce) {
+    .barra,
+    .barra-panel {
+        transition: none;
+    }
 }
 
 /* La del panel se distingue de la publica por una linea de acento abajo. Es
@@ -884,4 +943,50 @@ a:focus-visible,
     color: var(--texto-suave);
     max-width: 30ch;
     margin: 0 0 2.5rem;
+}
+
+
+/* ---------------------------------------------------------------------------
+   11. ETIQUETA DE DESTACADO
+
+   Aparece en tres lugares: sobre la foto en el catalogo, al lado de la
+   categoria en la ficha del producto, y debajo del nombre en la lista del
+   panel. Es la misma etiqueta; lo unico que cambia es donde se ubica, y eso
+   lo decide la clase que le pasa cada plantilla.
+
+   Es dorada y no gris porque tiene que leerse como una distincion y no como
+   un estado mas. Los otros carteles del sistema -Disponible, Agotado, Dado
+   de baja- informan; este destaca.
+   --------------------------------------------------------------------------- */
+
+.etiqueta-destacado {
+    display: inline-block;
+    background-color: var(--dorado);
+    /* Texto negro y no blanco: sobre un dorado claro, el blanco no se lee. */
+    color: var(--fondo);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    padding: 0.25em 0.6em;
+    border-radius: var(--bs-border-radius-sm);
+}
+
+/* La variante del catalogo: apoyada sobre la foto, arriba a la izquierda.
+
+   La tarjeta ya es position-relative -lo necesita stretched-link para
+   estirarse-, asi que esto se ubica respecto de la tarjeta sin agregar nada.
+
+   pointer-events: none es lo que hace que la etiqueta no le robe el click a
+   la tarjeta. Sin eso, quien le pegue justo a la etiqueta no entra al
+   producto y no entiende por que.
+
+   La sombra esta porque la mayoria de las fotos de producto tienen fondo
+   blanco, y un dorado claro sobre blanco se despega poco. */
+.etiqueta-sobre-foto {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    z-index: 2;
+    pointer-events: none;
+    box-shadow: 0 1px 4px rgba(var(--fondo-rgb), 0.35);
 }

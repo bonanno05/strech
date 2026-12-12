@@ -194,7 +194,12 @@ def catalogo(request):
     if busqueda:
         productos = productos.filter(nombre__icontains=busqueda)
 
-    productos = productos.order_by('nombre')
+    # Los destacados van primero, y dentro de cada grupo manda el nombre.
+    #
+    # El menos adelante del campo invierte el orden. Un booleano ordena falso
+    # antes que verdadero, asi que sin el menos los destacados quedarian al
+    # final, que es justo lo contrario de lo que se busca.
+    productos = productos.order_by('-destacado', 'nombre')
     categorias = Categoria.objects.order_by('nombre')
 
     datos = {

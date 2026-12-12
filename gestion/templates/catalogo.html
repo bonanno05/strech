@@ -9,9 +9,12 @@
 <h1 class="h3 mb-4">Catálogo</h1>
 
 {% comment %}
-El formulario funciona sin JavaScript: se escribe, se aprieta Buscar y el
-servidor filtra con ?q=. Si catalogo.js se ejecuta, filtra mientras se
-escribe y oculta el botón, porque deja de hacer falta.
+Se escribe, se elige una categoría, se aprieta Buscar y el servidor filtra
+con ?q= y ?categoria=. Funciona igual con JavaScript y sin él: el botón es
+siempre lo que aplica los filtros.
+
+Lo único que agrega catalogo.js es adelantar el filtrado por texto mientras
+se escribe. No esconde el botón ni manda el formulario por su cuenta.
 {% endcomment %}
 <form method="get" class="row g-2 mb-4">
     <div class="col-12 col-md-6">
@@ -31,12 +34,12 @@ escribe y oculta el botón, porque deja de hacer falta.
         </select>
     </div>
     {% comment %}
-    La marca va en la columna y no en el botón: al ocultarlo, catalogo.js
-    oculta también el espacio que ocupaba, y el buscador queda sin un hueco
-    al costado.
+    Va en contorno y no relleno, igual que el botón Filtrar de las listas
+    del panel. En este sistema el botón relleno es la acción principal de la
+    pantalla, y en el catálogo la acción principal es mirar los productos.
     {% endcomment %}
-    <div class="col-4 col-md-2 d-grid" data-boton-buscar>
-        <button type="submit" class="btn btn-primary">Buscar</button>
+    <div class="col-4 col-md-2 d-grid">
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
     </div>
 </form>
 
@@ -51,6 +54,7 @@ escribe y oculta el botón, porque deja de hacer falta.
         <div class="col"
              data-texto-buscable="{{ producto.nombre }} {{ producto.categoria.nombre }}">
             <div class="card h-100 position-relative tarjeta-producto">
+                {% include 'partes/etiqueta_destacado.html' with producto=producto clase='etiqueta-sobre-foto' %}
                 {% include 'partes/foto_producto.html' with producto=producto clase='foto-catalogo' %}
                 <div class="card-body d-flex flex-column">
                     <span class="badge text-bg-light align-self-start mb-2">

@@ -35,6 +35,7 @@ class FormularioProducto(forms.ModelForm):
             'moneda',
             'stock',
             'activo',
+            'destacado',
         ]
 
         # Como se llama cada campo en la pantalla.
@@ -47,6 +48,7 @@ class FormularioProducto(forms.ModelForm):
             'moneda': 'Moneda del precio',
             'stock': 'Cantidad disponible',
             'activo': 'Publicado en el catálogo',
+            'destacado': 'Destacado',
         }
 
         # Una aclaracion debajo del campo, para que no haga falta explicarle
@@ -56,6 +58,7 @@ class FormularioProducto(forms.ModelForm):
             'moneda': 'El catálogo muestra el precio junto con esta moneda.',
             'stock': 'Cantidad que hay ahora. Baja sola al confirmar una venta.',
             'activo': 'Si lo desmarcás, deja de aparecer en el catálogo público.',
+            'destacado': 'Aparece primero en el catálogo y con una etiqueta dorada.',
         }
 
         # Los widgets definen el campo HTML. Se usan para ponerles las clases
@@ -76,6 +79,7 @@ class FormularioProducto(forms.ModelForm):
             'stock': forms.NumberInput(
                 attrs={'class': 'form-control', 'min': '0'}),
             'activo': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'destacado': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
 
