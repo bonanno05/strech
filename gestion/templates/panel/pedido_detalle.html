@@ -1,4 +1,5 @@
 {% extends 'panel/base.html' %}
+{% load formato %}
 
 {% block titulo %}Pedido {{ pedido.id }} — Panel Strech{% endblock %}
 {% block nav_pedidos %}active{% endblock %}
@@ -41,7 +42,7 @@
                             <tr>
                                 <td>{{ detalle.nombre_producto }}</td>
                                 <td class="text-end">
-                                    {{ pedido.moneda }} {{ detalle.precio_unitario }}
+                                    {{ detalle.precio_unitario|precio:pedido.moneda }}
                                 </td>
                                 <td class="text-end">{{ detalle.cantidad }}</td>
                                 <td class="text-end">
@@ -54,7 +55,7 @@
                                     {% endif %}
                                 </td>
                                 <td class="text-end fw-semibold">
-                                    {{ pedido.moneda }} {{ detalle.subtotal }}
+                                    {{ detalle.subtotal|precio:pedido.moneda }}
                                 </td>
                             </tr>
                         {% endfor %}
@@ -63,7 +64,7 @@
                         <tr>
                             <th colspan="4" class="text-end">Total</th>
                             <th class="text-end fs-5">
-                                {{ pedido.moneda }} {{ pedido.importe_total }}
+                                {{ pedido.importe_total|precio:pedido.moneda }}
                             </th>
                         </tr>
                     </tfoot>

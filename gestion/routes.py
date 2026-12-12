@@ -3,7 +3,11 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path('', views.catalogo, name='catalogo'),
+    # La raiz muestra la pantalla de bienvenida y el catalogo pasa a tener
+    # su propia direccion. Las plantillas no se enteran: todas nombran las
+    # direcciones por su nombre y no por su texto.
+    path('', views.bienvenida, name='bienvenida'),
+    path('catalogo/', views.catalogo, name='catalogo'),
     path('producto/<int:producto_id>/', views.producto_detalle, name='producto_detalle'),
 
     path('seguimiento/', views.seguimiento, name='seguimiento'),

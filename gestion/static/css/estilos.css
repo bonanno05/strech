@@ -1,22 +1,702 @@
 /* ===========================================================================
-   Estilos propios de Strech.
+   ESTILOS DE STRECH
 
    Bootstrap se carga antes que este archivo, asi que lo que se escribe aca
-   lo pisa. El criterio es escribir lo menos posible: si Bootstrap ya tiene
-   una clase que hace lo que hace falta, se usa esa y no se agrega nada aca.
+   lo pisa.
 
-   Por eso este archivo es corto, y conviene que siga siendolo. Cada regla
-   esta porque Bootstrap no la trae.
+   El criterio sigue siendo escribir lo menos posible: si Bootstrap ya tiene
+   una clase que hace lo que hace falta, se usa esa. Lo que esta aca esta
+   porque Bootstrap no lo trae o porque su version no sirve para el tema
+   oscuro.
+
+   ---------------------------------------------------------------------------
+   REGLA PRINCIPAL DE ESTE ARCHIVO
+
+   Ningun color se escribe a mano fuera de la seccion 1. Todos salen de las
+   variables de la paleta. Cambiando la paleta cambia el sistema entero, y no
+   queda ningun color perdido en el medio del archivo que se olvide de
+   cambiar.
+   ---------------------------------------------------------------------------
 
    Secciones:
-     1. Tarjetas del catalogo
-     2. Encabezados de tabla que ordenan
-     3. Cantidad en el carrito
+     1. Paleta
+     2. Tipografia
+     3. El tema oscuro sobre Bootstrap
+     4. Botones y enlaces
+     5. Barra de navegacion
+     6. Tarjetas del catalogo
+     7. Encabezados de tabla que ordenan
+     8. Cantidad en el carrito
+     9. Fotos de los productos
    =========================================================================== */
 
 
 /* ---------------------------------------------------------------------------
-   1. TARJETAS DEL CATALOGO
+   1. PALETA
+
+   El fondo es negro y todo lo demas son grises que se van aclarando a medida
+   que un elemento esta "mas arriba": el fondo de la pagina es el mas oscuro,
+   las tarjetas estan un escalon arriba, y lo que responde al mouse un escalon
+   mas.
+
+   Esa diferencia de luz es lo que separa una cosa de la otra. En un tema
+   oscuro casi no hacen falta bordes ni sombras si los escalones estan bien
+   elegidos.
+
+   Los grises llevan una pizca de azul (los tres valores no son iguales entre
+   si) porque un gris exactamente neutro sobre negro se percibe sucio.
+   --------------------------------------------------------------------------- */
+
+:root {
+    /* --- Superficies, de la mas honda a la mas alta ---
+
+       El fondo es negro puro y cada escalon se aclara lo suficiente como
+       para que la diferencia se vea sin mirar de cerca. Si los escalones son
+       muy parecidos entre si, el resultado no es elegante: es plano, y todo
+       parece una sola mancha oscura. */
+    --fondo: #000000;
+    --superficie: #101317;
+    --superficie-alta: #181c22;
+    --superficie-viva: #22272f;
+
+    /* --- Lineas --- */
+    --borde: #262b33;
+    --borde-claro: #343a44;
+
+    /* --- Texto, del mas apagado al mas presente --- */
+    --texto-apagado: #697079;
+    --texto-suave: #a0a7b0;
+    --texto: #e3e6ea;
+    --texto-fuerte: #f5f7f9;
+
+    /* --- Acento ---
+
+       Es el color de la marca y el unico que aparece por identidad y no por
+       significado. Sobre una escala de grises, un solo color concentrado en
+       pocos lugares rinde mucho mas que varios repartidos: cada vez que
+       aparece, se mira.
+
+       Esta en rojo. Sobre negro es el color que mas resalta sin verse
+       barato, y le da al sistema una identidad que el gris solo no tiene. */
+    --acento: #e5484d;
+    --acento-vivo: #ff6b70;
+    --acento-apagado: #a62f33;
+
+    /* --- Los mismos colores, como sus tres numeros ---
+
+       Hacen falta aparte porque un color con transparencia se escribe
+       rgba(r, g, b, alfa), y ahi no entra un #hex. Guardandolos asi, un
+       fondo translucido se arma con rgba(var(--rojo-rgb), 0.15) y sigue
+       saliendo de la paleta.
+
+       Sin esto, cada color translucido queda escrito a mano, y el dia que
+       se cambie el color de arriba esos no lo acompanan. */
+    --acento-rgb: 229, 72, 77;
+    --verde-rgb: 63, 158, 99;
+    --rojo-rgb: var(--acento-rgb);
+    --amarillo-rgb: 217, 164, 65;
+    --superficie-alta-rgb: 24, 28, 34;
+
+    --blanco: #ffffff;
+
+    /* --- Estados ---
+       Apagados respecto de los de Bootstrap. Sobre negro, un verde o un rojo
+       saturados vibran y molestan. */
+    --verde: #3f9e63;
+    --verde-vivo: #4bb574;
+    --amarillo: #d9a441;
+
+    /* El rojo de las acciones destructivas es el mismo acento, a proposito.
+
+       Tener dos rojos tan parecidos que nadie los distingue no aporta nada,
+       y obliga a mantener dos colores en vez de uno. Lo que diferencia a un
+       boton de borrar no es el tono exacto del rojo: es la palabra que
+       tiene escrita y el lugar donde esta.
+
+       Queda con nombre propio igual, por dos motivos: el codigo se lee mejor
+       diciendo "rojo" donde se habla de peligro, y si alguna vez conviene
+       separarlos, se cambia una linea. */
+    --rojo: var(--acento);
+    --rojo-vivo: var(--acento-vivo);
+}
+
+
+/* ---------------------------------------------------------------------------
+   2. TIPOGRAFIA
+
+   Inter, en pesos livianos. Es una letra pensada para pantalla: no tiene
+   adornos y se lee bien en los tamanos chicos de una tabla, que es donde el
+   vendedor pasa el tiempo.
+
+   Los titulos van en peso liviano y no en negrita. Sobre fondo oscuro una
+   negrita se agranda visualmente y queda pesada; un titulo grande y fino se
+   lee igual de bien y ordena mejor la pagina.
+
+   La letra entre caracteres se cierra un poco en los titulos grandes, que es
+   lo que hace que un texto grande no parezca estirado.
+   --------------------------------------------------------------------------- */
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.1px;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    font-weight: 300;
+    letter-spacing: -0.3px;
+    color: var(--texto-fuerte);
+}
+
+/* El titulo de cada pantalla lleva una barra del acento a la izquierda.
+
+   Es el ancla visual de la pagina: dice donde empieza el contenido, y repite
+   el color de la marca sin agregar nada que haya que leer.
+
+   Solo el titulo principal. Si lo llevaran todos los titulos dejaria de
+   senalar nada. */
+main > h1:first-child,
+main > .d-flex:first-child > h1,
+main > .d-flex:first-child > .h4 {
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--acento);
+    line-height: 1.25;
+}
+
+/* --- La marca ---
+
+   El nombre del sistema es lo unico que no usa la tipografia del resto.
+   Lleva Space Grotesk en negrita, que es una letra geometrica con formas
+   propias: la S y la e se reconocen sin leer la palabra entera. Eso es lo
+   que hace que un nombre funcione como marca y no como un titulo mas.
+
+   Se eligio una letra de texto y no una de fantasia a proposito. Una letra
+   decorativa llama la atencion una vez y despues molesta, y en un sistema
+   de gestion el nombre aparece en todas las pantallas, todo el dia.
+
+   El rojo y el tamano hacen el resto: es lo primero que se mira al entrar.
+
+   Si alguna vez se quiere cambiar, se cambia esta variable y el pedido de
+   fuentes de las dos plantillas base. Alternativas que funcionan igual de
+   bien: 'Archivo', 'Sora', 'Outfit'. */
+:root {
+    --letra-marca: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+
+.navbar-brand {
+    font-family: var(--letra-marca);
+    font-weight: 700;
+    font-size: 1.4rem;
+    letter-spacing: -0.8px;
+    color: var(--acento);
+}
+
+/* Un enlace cambia de color al pasarle el mouse; una marca, no. */
+.navbar-brand:hover,
+.navbar-brand:focus {
+    color: var(--acento-vivo);
+}
+
+/* En el panel, el nombre va en rojo y "· Panel" queda atras, en gris y con
+   la tipografia del sistema: aclara donde esta parado el vendedor sin
+   competir con la marca. */
+.barra-panel .navbar-brand span {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--texto-suave);
+    opacity: 1 !important;
+    vertical-align: 1px;
+}
+
+/* Los numeros de las tablas alineados en columna. Sin esto, un 1 ocupa menos
+   que un 8 y los importes quedan dentados. */
+table,
+.cantidad-carrito,
+.font-monospace {
+    font-variant-numeric: tabular-nums;
+}
+
+small, .small {
+    font-weight: 400;
+}
+
+
+/* ---------------------------------------------------------------------------
+   3. EL TEMA OSCURO SOBRE BOOTSTRAP
+
+   Las dos plantillas base llevan data-bs-theme="dark", con lo cual Bootstrap
+   ya pone su propio tema oscuro. Aca se le cambian los valores por los de
+   nuestra paleta.
+
+   Son muchas variables, pero todas hacen lo mismo: decirle a un componente
+   que use nuestros grises en lugar de los suyos. Ninguna inventa un color.
+   --------------------------------------------------------------------------- */
+
+[data-bs-theme="dark"] {
+    --bs-body-bg: var(--fondo);
+    --bs-body-color: var(--texto);
+    --bs-emphasis-color: var(--texto-fuerte);
+    --bs-secondary-color: var(--texto-suave);
+    --bs-heading-color: var(--texto-fuerte);
+
+    --bs-secondary-bg: var(--superficie-alta);
+    --bs-tertiary-bg: var(--superficie);
+
+    --bs-border-color: var(--borde);
+    --bs-border-color-translucent: var(--borde);
+}
+
+/* --- Tarjetas --- */
+
+[data-bs-theme="dark"] .card {
+    --bs-card-bg: var(--superficie);
+    --bs-card-border-color: var(--borde);
+}
+
+/* --- Tablas ---
+   El fondo se deja transparente a proposito: asi la tabla toma el color de
+   la tarjeta que la contiene y no hay que mantener dos grises en paralelo. */
+
+[data-bs-theme="dark"] .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--texto);
+    --bs-table-border-color: var(--borde);
+    --bs-table-hover-bg: var(--superficie-alta);
+    --bs-table-hover-color: var(--texto-fuerte);
+}
+
+/* Los encabezados en mayuscula chica, finos y bien espaciados. Es la forma
+   clasica de un encabezado de tabla y resuelve dos cosas a la vez: deja de
+   competir con el contenido, y la fila de titulos se distingue de las de
+   datos sin necesidad de una linea gruesa.
+
+   El th del navegador viene en negrita; hay que apagarla explicitamente. */
+[data-bs-theme="dark"] .table > thead th {
+    background-color: var(--superficie-alta);
+    color: var(--texto-apagado);
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    border-bottom-color: var(--borde-claro);
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+}
+
+/* --- Campos de formulario --- */
+
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+    background-color: var(--superficie-alta);
+    border-color: var(--borde-claro);
+    color: var(--texto);
+}
+
+[data-bs-theme="dark"] .form-control::placeholder {
+    color: var(--texto-apagado);
+}
+
+/* El foco del teclado tiene que verse sin tapar el campo: un borde del color
+   del acento y un halo apenas visible. */
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus {
+    background-color: var(--superficie-alta);
+    border-color: var(--acento-apagado);
+    box-shadow: 0 0 0 3px rgba(var(--acento-rgb), 0.15);
+    color: var(--texto-fuerte);
+}
+
+[data-bs-theme="dark"] .form-text {
+    color: var(--texto-apagado);
+}
+
+/* --- Avisos ---
+   alert-light trae colores fijos que no siguen el tema, asi que se la ajusta.
+   En el sistema se usa como recuadro de ayuda o de lista vacia, no como
+   alerta de peligro. */
+
+[data-bs-theme="dark"] .alert-light {
+    --bs-alert-bg: var(--superficie);
+    --bs-alert-color: var(--texto-suave);
+    --bs-alert-border-color: var(--borde);
+}
+
+[data-bs-theme="dark"] .alert-success {
+    --bs-alert-bg: rgba(var(--verde-rgb), 0.12);
+    --bs-alert-color: var(--verde-vivo);
+    --bs-alert-border-color: rgba(var(--verde-rgb), 0.3);
+}
+
+[data-bs-theme="dark"] .alert-danger {
+    --bs-alert-bg: rgba(var(--rojo-rgb), 0.12);
+    --bs-alert-color: var(--rojo);
+    --bs-alert-border-color: rgba(var(--rojo-rgb), 0.3);
+}
+
+/* --- Etiquetas ---
+   text-bg-light tambien trae su color fijo. Se usa para la categoria de un
+   producto y para los numeros de las solapas: informacion secundaria, que
+   tiene que leerse sin gritar. */
+
+[data-bs-theme="dark"] .text-bg-light {
+    background-color: var(--superficie-viva) !important;
+    color: var(--texto-suave) !important;
+}
+
+[data-bs-theme="dark"] .text-bg-success {
+    background-color: rgba(var(--verde-rgb), 0.18) !important;
+    color: var(--verde-vivo) !important;
+}
+
+[data-bs-theme="dark"] .text-bg-warning {
+    background-color: rgba(var(--amarillo-rgb), 0.18) !important;
+    color: var(--amarillo) !important;
+}
+
+[data-bs-theme="dark"] .text-bg-danger {
+    background-color: rgba(var(--rojo-rgb), 0.18) !important;
+    color: var(--rojo) !important;
+}
+
+[data-bs-theme="dark"] .text-bg-secondary,
+[data-bs-theme="dark"] .text-bg-dark {
+    background-color: var(--superficie-viva) !important;
+    color: var(--texto-suave) !important;
+}
+
+/* Las etiquetas de estado llevan peso liviano y la letra apenas separada:
+   son palabras cortas en mayuscula chica y asi se leen mejor. */
+.badge {
+    font-weight: 500;
+    letter-spacing: 0.2px;
+}
+
+/* --- Menus desplegables --- */
+
+[data-bs-theme="dark"] .dropdown-menu {
+    --bs-dropdown-bg: var(--superficie-alta);
+    --bs-dropdown-border-color: var(--borde-claro);
+    --bs-dropdown-link-color: var(--texto);
+    --bs-dropdown-link-hover-bg: var(--superficie-viva);
+    --bs-dropdown-link-hover-color: var(--texto-fuerte);
+}
+
+/* --- Las solapas de filtro ---
+
+   Las solapas sueltas, una al lado de la otra, no se leen como un grupo: se
+   leen como cinco botones que casualmente estan juntos.
+
+   Aca se las mete adentro de un mismo recuadro, que es como se resuelve un
+   selector de opciones excluyentes: se ve de entrada que es UNA eleccion
+   entre varias, y no cinco acciones distintas.
+
+   La elegida no se pinta de color. Se la sube un escalon de gris, que es la
+   misma idea que separa una tarjeta del fondo, aplicada a una solapa. */
+
+[data-bs-theme="dark"] .nav-pills {
+    --bs-nav-pills-link-active-bg: var(--superficie-viva);
+    --bs-nav-pills-link-active-color: var(--texto-fuerte);
+    --bs-nav-link-color: var(--texto-suave);
+    --bs-nav-link-hover-color: var(--texto-fuerte);
+
+    /* inline-flex hace que el recuadro mida lo que miden las solapas y no
+       todo el ancho de la pantalla. */
+    display: inline-flex;
+    background-color: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 2px;
+}
+
+.nav-pills .nav-link {
+    font-size: 0.875rem;
+    font-weight: 400;
+    padding: 0.35rem 0.85rem;
+    border-radius: 7px;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+/* Al pasar el mouse por una solapa que no esta elegida, se insinua. */
+.nav-pills .nav-link:not(.active):hover {
+    background-color: var(--superficie-alta);
+}
+
+/* La solapa elegida se levanta con una linea clara arriba, como si estuviera
+   un plano mas adelante que el recuadro, y lleva una barra del acento abajo.
+
+   La barra es lo que hace que se vea cual esta elegida de un vistazo, sin
+   tener que comparar dos grises parecidos. */
+.nav-pills .nav-link.active {
+    box-shadow: inset 0 1px 0 var(--borde-claro),
+                inset 0 -2px 0 var(--acento);
+}
+
+/* El numero de cada solapa es informacion de apoyo: mas chico, y mas apagado
+   cuando la solapa no esta elegida. */
+.nav-pills .nav-link .badge {
+    font-size: 0.7rem;
+    font-weight: 400;
+    padding: 0.15em 0.45em;
+    vertical-align: middle;
+}
+
+.nav-pills .nav-link:not(.active) .badge {
+    background-color: transparent !important;
+    color: var(--texto-apagado) !important;
+}
+
+/* En una pantalla angosta el recuadro pasa a ocupar el ancho disponible y
+   las solapas se acomodan en varias filas. */
+@media (max-width: 575px) {
+    [data-bs-theme="dark"] .nav-pills {
+        display: flex;
+        flex-wrap: wrap;
+    }
+}
+
+/* --- Separadores y migas de pan --- */
+
+[data-bs-theme="dark"] hr {
+    border-color: var(--borde);
+    opacity: 1;
+}
+
+[data-bs-theme="dark"] .breadcrumb {
+    --bs-breadcrumb-divider-color: var(--texto-apagado);
+    --bs-breadcrumb-item-active-color: var(--texto-suave);
+}
+
+
+/* ---------------------------------------------------------------------------
+   4. BOTONES Y ENLACES
+
+   Dos decisiones que cambian como se ve todo el sistema.
+
+   PRIMERA: el boton principal no es de color, es claro.
+
+   En una pantalla oscura, lo mas claro es lo que primero mira el ojo. Asi
+   que el boton de la accion principal -Enviar el pedido, Guardar- va en gris
+   casi blanco con texto negro, y todos los demas quedan en contorno. No hace
+   falta pintar nada de azul para que se entienda cual es el boton importante:
+   alcanza con que sea el unico claro de la pantalla.
+
+   Y evita el problema de que todos los botones sean del mismo color, donde
+   ninguno se destaca porque todos lo hacen.
+
+   SEGUNDA: los enlaces no son azules ni van subrayados siempre.
+
+   El azul subrayado es la convencion de los enlaces de un texto corrido, no
+   de los de una aplicacion. Aca un enlace es del color del texto y se
+   subraya solo al pasarle el mouse por encima.
+   --------------------------------------------------------------------------- */
+
+/* --- El boton de la accion principal --- */
+
+.btn-primary {
+    --bs-btn-bg: var(--texto);
+    --bs-btn-border-color: var(--texto);
+    --bs-btn-color: var(--fondo);
+    --bs-btn-hover-bg: var(--texto-fuerte);
+    --bs-btn-hover-border-color: var(--texto-fuerte);
+    --bs-btn-hover-color: var(--fondo);
+    --bs-btn-active-bg: var(--texto-suave);
+    --bs-btn-active-border-color: var(--texto-suave);
+    --bs-btn-active-color: var(--fondo);
+    --bs-btn-disabled-bg: var(--superficie-viva);
+    --bs-btn-disabled-border-color: var(--borde-claro);
+    --bs-btn-disabled-color: var(--texto-apagado);
+}
+
+/* --- Los botones secundarios ---
+   Contorno gris. Al pasar el mouse no cambian de color: se llenan de un gris
+   un escalon mas alto, que es el mismo recurso de siempre. */
+
+.btn-outline-primary,
+.btn-outline-secondary {
+    --bs-btn-color: var(--texto-suave);
+    --bs-btn-border-color: var(--borde-claro);
+    --bs-btn-hover-bg: var(--superficie-viva);
+    --bs-btn-hover-border-color: var(--borde-claro);
+    --bs-btn-hover-color: var(--texto-fuerte);
+    --bs-btn-active-bg: var(--superficie-viva);
+    --bs-btn-active-border-color: var(--borde-claro);
+    --bs-btn-active-color: var(--texto-fuerte);
+    --bs-btn-disabled-color: var(--texto-apagado);
+    --bs-btn-disabled-border-color: var(--borde);
+}
+
+/* El de contorno "primary" se distingue del otro apenas, por el texto mas
+   claro: se usa para la accion mas probable de una fila (Editar, Ver). */
+.btn-outline-primary {
+    --bs-btn-color: var(--texto);
+}
+
+/* --- Acciones que destruyen o que confirman ---
+   Son las unicas que conservan color, porque el color es la advertencia. */
+
+.btn-outline-danger {
+    --bs-btn-color: var(--rojo);
+    --bs-btn-border-color: rgba(var(--rojo-rgb), 0.4);
+    --bs-btn-hover-bg: rgba(var(--rojo-rgb), 0.15);
+    --bs-btn-hover-border-color: var(--rojo);
+    --bs-btn-hover-color: var(--rojo);
+    --bs-btn-active-bg: rgba(var(--rojo-rgb), 0.25);
+    --bs-btn-active-border-color: var(--rojo);
+    --bs-btn-active-color: var(--rojo);
+}
+
+.btn-outline-success {
+    --bs-btn-color: var(--verde-vivo);
+    --bs-btn-border-color: rgba(var(--verde-rgb), 0.4);
+    --bs-btn-hover-bg: rgba(var(--verde-rgb), 0.15);
+    --bs-btn-hover-border-color: var(--verde-vivo);
+    --bs-btn-hover-color: var(--verde-vivo);
+    --bs-btn-active-bg: rgba(var(--verde-rgb), 0.25);
+    --bs-btn-active-border-color: var(--verde-vivo);
+    --bs-btn-active-color: var(--verde-vivo);
+}
+
+/* El boton lleno de la accion destructiva. Es el unico boton lleno de rojo
+   del sistema, y aparece una sola vez: al eliminar los datos personales de
+   un cliente, que es la unica operacion que no se puede deshacer. */
+.btn-danger {
+    --bs-btn-bg: var(--rojo);
+    --bs-btn-border-color: var(--rojo);
+    --bs-btn-color: var(--blanco);
+    --bs-btn-hover-bg: var(--rojo-vivo);
+    --bs-btn-hover-border-color: var(--rojo-vivo);
+    --bs-btn-hover-color: var(--blanco);
+    --bs-btn-active-bg: var(--rojo-vivo);
+    --bs-btn-active-border-color: var(--rojo-vivo);
+    --bs-btn-active-color: var(--blanco);
+    --bs-btn-disabled-bg: var(--superficie-viva);
+    --bs-btn-disabled-border-color: var(--borde-claro);
+    --bs-btn-disabled-color: var(--texto-apagado);
+}
+
+/* El boton de WhatsApp es el unico lleno de verde del sistema. Lo lleva
+   porque ese verde es el de WhatsApp y hace que se reconozca sin leerlo. */
+.btn-success {
+    --bs-btn-bg: var(--verde);
+    --bs-btn-border-color: var(--verde);
+    --bs-btn-color: var(--blanco);
+    --bs-btn-hover-bg: var(--verde-vivo);
+    --bs-btn-hover-border-color: var(--verde-vivo);
+    --bs-btn-hover-color: var(--blanco);
+    --bs-btn-active-bg: var(--verde-vivo);
+    --bs-btn-active-border-color: var(--verde-vivo);
+}
+
+.btn {
+    font-weight: 400;
+}
+
+/* --- Enlaces --- */
+
+a {
+    color: var(--texto);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--texto-fuerte);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--texto-apagado);
+}
+
+/* Un boton es un enlace para el navegador, pero no se comporta como tal. */
+a.btn:hover,
+a.nav-link:hover,
+a.navbar-brand:hover,
+a.dropdown-item:hover {
+    text-decoration: none;
+}
+
+/* El foco del teclado sobre cualquier cosa clickeable. Sin esto, quien
+   navega con la tecla de tabulacion no sabe donde esta parado. */
+a:focus-visible,
+.btn:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+}
+
+
+/* ---------------------------------------------------------------------------
+   5. BARRA DE NAVEGACION
+
+   La barra es apenas transparente y desenfoca lo que pasa por detras al
+   scrollear. Es un detalle chico y es lo que hace que la pagina se sienta
+   con profundidad en lugar de plana.
+
+   El desenfoque no lo soportan todos los navegadores. Donde no funciona
+   queda el color de fondo solo, que ya esta puesto: nada se rompe.
+   --------------------------------------------------------------------------- */
+
+/* La barra es MAS CLARA que la pagina, no mas oscura.
+
+   Sobre un fondo negro puro, una barra oscura desaparece: no hay forma de
+   distinguir donde termina la barra y donde empieza el contenido. Subiendola
+   un escalon de gris, la barra queda apoyada por encima de la pagina, que es
+   justo lo que es.
+
+   La transparencia y el desenfoque son lo que hace que el contenido que
+   pasa por debajo al scrollear se insinue sin leerse. */
+.barra,
+.barra-panel {
+    background-color: rgba(var(--superficie-alta-rgb), 0.82);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-bottom: 1px solid var(--borde-claro);
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+}
+
+/* La del panel se distingue de la publica por una linea de acento abajo. Es
+   la unica senal de que se esta del lado de la gestion y no del catalogo. */
+.barra-panel {
+    box-shadow: inset 0 -2px 0 rgba(var(--acento-rgb), 0.35);
+}
+
+/* El enlace de la seccion en la que se esta parado. En el panel importa:
+   es lo que dice en que parte del sistema esta el vendedor. */
+.barra-panel .nav-link.active {
+    position: relative;
+}
+
+.barra-panel .nav-link.active::after {
+    content: "";
+    position: absolute;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: -0.62rem;
+    height: 2px;
+    background-color: var(--acento);
+    border-radius: 2px;
+}
+
+.barra .nav-link,
+.barra-panel .nav-link {
+    color: var(--texto-suave);
+}
+
+.barra .nav-link:hover,
+.barra-panel .nav-link:hover,
+.barra .nav-link.active,
+.barra-panel .nav-link.active {
+    color: var(--texto-fuerte);
+}
+
+/* ---------------------------------------------------------------------------
+   6. TARJETAS DEL CATALOGO
 
    La tarjeta entera es clickeable. Eso no lo hace este archivo: lo hace la
    clase stretched-link de Bootstrap, puesta en el enlace de la plantilla,
@@ -27,25 +707,20 @@
    --------------------------------------------------------------------------- */
 
 .tarjeta-producto {
-    /* La transicion es lo que hace que el cambio se perciba como un
-       movimiento y no como un salto. */
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    transition: transform 0.15s ease, border-color 0.15s ease,
+                background-color 0.15s ease;
 }
 
-.tarjeta-producto:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
-}
-
-/* Quien navega con el teclado tiene que ver lo mismo que quien usa el mouse. */
+.tarjeta-producto:hover,
 .tarjeta-producto:focus-within {
     transform: translateY(-3px);
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+    border-color: rgba(var(--acento-rgb), 0.45);
+    background-color: var(--superficie-alta);
 }
 
 /* Hay gente que configura el sistema para que no se mueva nada en pantalla,
    porque el movimiento le molesta o le marea. El navegador lo informa y aca
-   se respeta: la sombra queda, el desplazamiento no. */
+   se respeta: el cambio de color queda, el desplazamiento no. */
 @media (prefers-reduced-motion: reduce) {
     .tarjeta-producto,
     .tarjeta-producto:hover,
@@ -57,13 +732,14 @@
 
 
 /* ---------------------------------------------------------------------------
-   2. ENCABEZADOS DE TABLA QUE ORDENAN
+   7. ENCABEZADOS DE TABLA QUE ORDENAN
 
    En el panel, el titulo de cada columna es un enlace que reordena la tabla.
-   Tiene que verse como un titulo, no como un enlace: sin subrayado y del
-   mismo color que el texto.
+   Tiene que verse como un titulo, no como un enlace.
    --------------------------------------------------------------------------- */
 
+/* Hereda el color, el tamano y la mayuscula del th que lo contiene: el
+   encabezado tiene que verse igual se pueda ordenar o no. */
 .encabezado-ordenable {
     color: inherit;
     text-decoration: none;
@@ -71,8 +747,19 @@
 }
 
 .encabezado-ordenable:hover {
-    color: inherit;
-    text-decoration: underline;
+    color: var(--texto);
+    text-decoration: none;
+}
+
+/* La columna por la que esta ordenada la tabla se destaca del resto, y su
+   flecha lleva el acento: es el dato que hay que encontrar rapido cuando uno
+   se pregunta "por que esta ordenada asi". */
+[data-bs-theme="dark"] .table > thead th:has(.flecha:not(.flecha-apagada)) {
+    color: var(--texto-suave);
+}
+
+.flecha:not(.flecha-apagada) {
+    color: var(--acento);
 }
 
 .flecha {
@@ -82,12 +769,12 @@
 /* La columna que no ordena igual muestra su flecha, apenas visible. Asi se
    entiende que se puede clickear antes de clickearla. */
 .flecha-apagada {
-    opacity: 0.25;
+    opacity: 0.3;
 }
 
 
 /* ---------------------------------------------------------------------------
-   3. CANTIDAD EN EL CARRITO
+   8. CANTIDAD EN EL CARRITO
 
    Los botones de menos y mas van pegados al numero, los tres del mismo alto.
    El numero no se puede agrandar ni achicar con el mouse: las flechitas que
@@ -111,7 +798,7 @@
 
 
 /* ---------------------------------------------------------------------------
-   4. FOTOS DE LOS PRODUCTOS
+   9. FOTOS DE LOS PRODUCTOS
 
    Las fotos las saca el vendedor con el celular, asi que llegan de cualquier
    tamano y proporcion. Si se las mostrara tal cual, cada tarjeta del catalogo
@@ -125,15 +812,15 @@
 .foto-producto {
     width: 100%;
     object-fit: cover;
-    background-color: #f1f3f5;
+    background-color: var(--superficie-alta);
 }
 
-/* El recuadro gris de cuando no hay foto. */
+/* El recuadro de cuando no hay foto. */
 .foto-vacia {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #adb5bd;
+    color: var(--texto-apagado);
     font-size: 0.8rem;
 }
 
@@ -156,4 +843,45 @@
     height: 44px;
     border-radius: var(--bs-border-radius-sm);
     font-size: 0.6rem;
+}
+
+
+/* ---------------------------------------------------------------------------
+   10. PANTALLA DE BIENVENIDA
+
+   Es la unica pantalla del sistema que no muestra datos, asi que es la unica
+   donde el nombre puede ocupar el lugar que ocupa. En el resto vive chico,
+   arriba a la izquierda.
+
+   El tamano se da en vw -una fraccion del ancho de la ventana- con un piso y
+   un techo: asi el nombre llena la pantalla igual en un celular que en un
+   monitor grande, sin escribir un tamano distinto para cada caso.
+   --------------------------------------------------------------------------- */
+
+.bienvenida {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* Toda la ventana menos el padding vertical del main (py-4 = 3rem). */
+    min-height: calc(100vh - 3rem);
+    padding: 2rem 1rem;
+}
+
+.bienvenida-marca {
+    font-family: var(--letra-marca);
+    font-weight: 700;
+    font-size: clamp(3.5rem, 13vw, 9rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--acento);
+    margin: 0 0 1rem;
+}
+
+.bienvenida-bajada {
+    font-size: clamp(1rem, 2.2vw, 1.25rem);
+    font-weight: 300;
+    color: var(--texto-suave);
+    max-width: 30ch;
+    margin: 0 0 2.5rem;
 }

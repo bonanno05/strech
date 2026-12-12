@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Strech — Sistema de gestión{% endblock %}
+
+{% comment %}
+Esta pantalla no lleva barra de navegacion: el bloque queda vacio a proposito.
+Los dos caminos que ofrece el sistema ya estan en los botones de abajo.
+{% endcomment %}
+{% block barra %}{% endblock %}
+
+{% block contenido %}
+
+{% comment %}
+Pantalla de entrada. No muestra datos: presenta el sistema y ofrece los dos
+caminos que existen, el del cliente y el del vendedor.
+{% endcomment %}
+<div class="bienvenida text-center">
+
+    <p class="bienvenida-marca">Strech</p>
+
+    <p class="bienvenida-bajada">
+        Catálogo, pedidos y servicio técnico, en un solo lugar.
+    </p>
+
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+        <a href="{% url 'panel_inicio' %}" class="btn btn-primary btn-lg px-4">
+            Empezar
+        </a>
+        <a href="{% url 'catalogo' %}" class="btn btn-outline-secondary btn-lg px-4">
+            Ver el catálogo
+        </a>
+    </div>
+</div>
+
+{% endblock %}

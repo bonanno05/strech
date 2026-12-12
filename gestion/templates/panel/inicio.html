@@ -1,4 +1,5 @@
 {% extends 'panel/base.html' %}
+{% load formato %}
 
 {% block titulo %}Panel — Strech{% endblock %}
 {% block nav_inicio %}active{% endblock %}
@@ -75,7 +76,7 @@
                                 {{ pedido.fecha|date:"d/m/Y H:i" }}
                             </td>
                             <td class="text-end">
-                                {{ pedido.moneda }} {{ pedido.importe_total }}
+                                {{ pedido.importe_total|precio:pedido.moneda }}
                             </td>
                         </tr>
                     {% endfor %}

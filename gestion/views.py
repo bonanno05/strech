@@ -157,6 +157,20 @@ def armar_resumen(carrito):
     return resumen
 
 
+def bienvenida(request):
+    """Pantalla de entrada del sitio.
+
+    No hace nada: muestra el nombre y dos caminos, el catalogo para el
+    cliente y el panel para el vendedor. No tiene vista propia en el sentido
+    de que no consulta la base ni recibe datos.
+
+    Existe por un motivo de presentacion: la direccion raiz del sistema
+    mostraba directamente el catalogo, y entonces el sistema no se presentaba
+    nunca. Quien entra por primera vez no sabia que estaba mirando.
+    """
+    return render(request, 'bienvenida.html', {})
+
+
 def catalogo(request):
     # Solo se muestran los productos activos. Los dados de baja siguen en la
     # base de datos porque figuran en pedidos ya concretados.

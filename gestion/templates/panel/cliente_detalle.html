@@ -1,4 +1,5 @@
 {% extends 'panel/base.html' %}
+{% load formato %}
 
 {% block titulo %}{{ cliente }} — Panel Strech{% endblock %}
 {% block nav_clientes %}active{% endblock %}
@@ -132,7 +133,7 @@
                                         {% endif %}
                                     </td>
                                     <td class="text-end">
-                                        {{ pedido.moneda }} {{ pedido.importe_total }}
+                                        {{ pedido.importe_total|precio:pedido.moneda }}
                                     </td>
                                     <td class="text-end">
                                         <a href="{% url 'panel_pedido_detalle' pedido.id %}"

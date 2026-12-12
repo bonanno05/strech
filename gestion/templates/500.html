@@ -4,11 +4,26 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Error del sistema — Strech</title>
+
+    <!--
+        Esta pagina no extiende base.html y no carga ningun archivo externo:
+        ni Bootstrap, ni la tipografia, ni estilos.css.
+
+        Es a proposito. Es la pagina que se muestra cuando algo del sistema
+        fallo, y en ese momento no se puede dar por sentado que el resto
+        funcione. Una pagina de error que depende de otras cosas es una
+        pagina de error que tambien puede fallar.
+
+        Por eso es el unico lugar del sistema donde los colores estan
+        escritos a mano. Son los mismos de la paleta de estilos.css: si
+        alguna vez se cambian alla, hay que cambiarlos aca tambien.
+    -->
     <style>
         body {
-            font-family: "Segoe UI", Arial, sans-serif;
-            background: #f8f9fa;
-            color: #1b2a38;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            font-weight: 400;
+            background: #000000;
+            color: #e3e6ea;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -17,23 +32,40 @@
             padding: 24px;
         }
         .caja {
-            background: #ffffff;
-            border: 1px solid #dee2e6;
-            border-radius: 6px;
+            background: #0e1013;
+            border: 1px solid #23272e;
+            border-radius: 8px;
             padding: 40px;
             max-width: 480px;
             text-align: center;
         }
-        .codigo { font-size: 40px; color: #6c757d; margin: 0 0 8px; }
-        h1 { font-size: 20px; margin: 0 0 8px; }
-        p { color: #6c757d; margin: 0 0 24px; }
+        .codigo {
+            font-size: 40px;
+            font-weight: 300;
+            color: #697079;
+            margin: 0 0 8px;
+        }
+        h1 {
+            font-size: 20px;
+            font-weight: 300;
+            letter-spacing: -0.3px;
+            color: #f5f7f9;
+            margin: 0 0 8px;
+        }
+        p {
+            color: #a0a7b0;
+            margin: 0 0 24px;
+        }
         a {
             display: inline-block;
-            background: #2b5f8e;
-            color: #ffffff;
+            background: #e3e6ea;
+            color: #000000;
             text-decoration: none;
             padding: 10px 20px;
-            border-radius: 4px;
+            border-radius: 6px;
+        }
+        a:hover {
+            background: #f5f7f9;
         }
     </style>
 </head>

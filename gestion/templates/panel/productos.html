@@ -1,4 +1,5 @@
 {% extends 'panel/base.html' %}
+{% load formato %}
 {% load panel_extras %}
 
 {% block titulo %}Productos — Panel Strech{% endblock %}
@@ -94,7 +95,7 @@
                             </td>
 
                             <td class="text-end">
-                                {{ producto.moneda }} {{ producto.precio }}
+                                {{ producto.precio|precio:producto.moneda }}
                             </td>
 
                             <td>
@@ -114,30 +115,54 @@
                             </td>
 
                             <td class="text-end">
+                                {% comment %}
+                                Editar queda a la vista porque es lo que se
+                                usa seguido. Las otras dos se guardan en el
+                                menú: cuatro botones por fila hacían que
+                                ninguno se destacara.
+                                {% endcomment %}
                                 <div class="d-flex gap-1 justify-content-end">
-                                    <a href="{% url 'panel_generar_mensaje' 'producto' producto.id %}"
-                                       class="btn btn-sm btn-outline-secondary">
-                                        Mensaje
-                                    </a>
                                     <a href="{% url 'panel_producto_editar' producto.id %}"
                                        class="btn btn-sm btn-outline-primary">
                                         Editar
                                     </a>
-                                    <form method="post"
-                                          action="{% url 'panel_producto_publicacion' producto.id %}">
-                                        {% csrf_token %}
-                                        {% if producto.activo %}
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-outline-danger">
-                                                Dar de baja
-                                            </button>
-                                        {% else %}
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-outline-success">
-                                                Publicar
-                                            </button>
-                                        {% endif %}
-                                    </form>
+
+                                    <div class="dropdown">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-secondary"
+                                                data-bs-toggle="dropdown"
+                                                aria-expanded="false"
+                                                aria-label="Más acciones para {{ producto.nombre }}">
+                                            &#8942;
+                                        </button>
+
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <a class="dropdown-item"
+                                                   href="{% url 'panel_generar_mensaje' 'producto' producto.id %}">
+                                                    Generar mensaje
+                                                </a>
+                                            </li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <form method="post"
+                                                      action="{% url 'panel_producto_publicacion' producto.id %}">
+                                                    {% csrf_token %}
+                                                    {% if producto.activo %}
+                                                        <button type="submit"
+                                                                class="dropdown-item text-danger">
+                                                            Dar de baja
+                                                        </button>
+                                                    {% else %}
+                                                        <button type="submit"
+                                                                class="dropdown-item text-success">
+                                                            Publicar de nuevo
+                                                        </button>
+                                                    {% endif %}
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
                                 </div>
                             </td>
 

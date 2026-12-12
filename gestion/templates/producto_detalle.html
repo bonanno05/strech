@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load formato %}
 
 {% block titulo %}{{ producto.nombre }} — Strech{% endblock %}
 
@@ -23,7 +24,7 @@
         <h1 class="h4">{{ producto.nombre }}</h1>
 
         <p class="fs-3 fw-semibold mb-2">
-            {{ producto.moneda }} {{ producto.precio }}
+            {{ producto.precio|precio:producto.moneda }}
         </p>
 
         {% if producto.stock > 0 %}

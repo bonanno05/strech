@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load formato %}
 
 {% block titulo %}Pedido enviado — Strech{% endblock %}
 
@@ -35,11 +36,11 @@
                     <tr>
                         <td>{{ detalle.nombre_producto }}</td>
                         <td class="text-end">
-                            {{ pedido.moneda }} {{ detalle.precio_unitario }}
+                            {{ detalle.precio_unitario|precio:pedido.moneda }}
                         </td>
                         <td class="text-end">{{ detalle.cantidad }}</td>
                         <td class="text-end fw-semibold">
-                            {{ pedido.moneda }} {{ detalle.subtotal }}
+                            {{ detalle.subtotal|precio:pedido.moneda }}
                         </td>
                     </tr>
                 {% endfor %}
@@ -48,7 +49,7 @@
                 <tr>
                     <th colspan="3" class="text-end">Total</th>
                     <th class="text-end fs-5">
-                        {{ pedido.moneda }} {{ pedido.importe_total }}
+                        {{ pedido.importe_total|precio:pedido.moneda }}
                     </th>
                 </tr>
             </tfoot>
